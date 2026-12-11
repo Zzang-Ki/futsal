@@ -164,7 +164,7 @@
   body[data-status="running"] .btn-main { background: var(--sky); color: #02202E; }
 
   /* ---------- 입체 버튼 (모든 버튼 공통) ---------- */
-  .btn, .topbtn, .tab, .opt, .tool, .chip, .addto, .mchip, .mdel, .tdel, .sw {
+  .btn, .topbtn, .tab, .opt, .tool, .chip, .addto, .mchip, .mdel, .tdel, .sw, .rl-item {
     background-image: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.04) 48%, rgba(0,0,0,0.10) 100%) !important;
     box-shadow:
       inset 0 2px 0 rgba(255,255,255,0.30),
@@ -180,7 +180,7 @@
       0 7px 0 rgba(0,0,0,0.55),
       0 12px 20px rgba(0,0,0,0.45);
   }
-  .btn:active, .topbtn:active, .tab:active, .opt:active, .tool:active, .chip:active, .addto:active, .mchip:active, .mdel:active, .tdel:active, .sw:active {
+  .btn:active, .topbtn:active, .tab:active, .opt:active, .tool:active, .chip:active, .addto:active, .mchip:active, .mdel:active, .tdel:active, .sw:active, .rl-item:active {
     transform: translateY(4px); filter: brightness(0.9);
     box-shadow:
       inset 0 2px 0 rgba(255,255,255,0.18),
@@ -423,22 +423,26 @@
   .tools .tool.reset.armed { background-color: var(--red); border-color: var(--red); }
 
   /* ---------- 선수단 불러오기 ---------- */
-  .rl { width: calc(var(--vw) * 62); }
+  /* 선수단 불러오기: 앱 화면(1752×1095) 크기에 맞춘 값 — 패딩 34 · 버튼 84 · 간격 17 · 버튼 모서리 17 · 팝업 모서리 22 */
+  .sheet.rl { width: calc(var(--vw) * 30); border-radius: 22px; }
+  .rl .sh-head { padding: 8px 14px 8px 34px; }
+  .rl .sh-title { font-size: 34px; }
+  .rl-x { flex: none; width: 64px; height: 64px; border-radius: 14px; background: transparent; color: #E6EDE8; display: flex; align-items: center; justify-content: center; }
+  .rl-x:active { background: rgba(255,255,255,0.12); }
+  .rl-x svg { width: 34px; height: 34px; stroke: currentColor; stroke-width: 2.6; fill: none; stroke-linecap: round; }
+  .rl-note { padding: 28px 34px 0; font-size: 22px; color: var(--dim); }
+  .rl-list { display: flex; flex-direction: column; gap: 17px; padding: 20px 34px 34px; }
+  .rl-item { display: flex; align-items: center; height: 84px; min-height: 56px; padding: 0 20px; border-radius: 17px; background-color: #1C8F4F; border: 3px solid rgba(0,0,0,0.3); color: #fff; }
+  .rl-item:disabled { opacity: 0.4; box-shadow: none !important; }
+  .rl-name { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 31px; }
   .rl .sh-head, .rm .sh-head { background: #1F2A23; margin-bottom: 0; align-items: center; }
-  .rl .sh-title, .rm .sh-title { font-size: calc(max(20px, calc(var(--vh) * 3.4)) + 4px); }
-  .rl-list { display: flex; flex-direction: column; gap: calc(var(--vh) * 1.4); padding: calc(var(--vh) * 2.4) calc(var(--vw) * 2) 0; }
-  .rl-item { display: flex; align-items: center; gap: calc(var(--vw) * 1.4); min-height: 56px; height: calc(var(--vh) * 11); padding: 0 calc(var(--vw) * 2); border-radius: 16px; background-color: var(--panel); border: 3px solid #3A473E; color: #fff; text-align: left; }
-  .rl-item:disabled { opacity: 0.45; }
-  .rl-name { flex: none; font-size: calc(max(20px, calc(var(--vh) * 3.6)) + 2px); }
-  .rl-sub { flex: 1; min-width: 0; font-size: max(15px, calc(var(--vh) * 2.3)); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rl-cnt { flex: none; font-size: max(16px, calc(var(--vh) * 2.6)); color: #FFE27A; }
-  .rl-note { padding: calc(var(--vh) * 1.8) calc(var(--vw) * 2) 0; font-size: max(15px, calc(var(--vh) * 2.3)); color: var(--dim); }
+  .rm .sh-title { font-size: calc(max(20px, calc(var(--vh) * 3.4)) + 4px); }
 
   /* ---------- 선수단 관리 ---------- */
   .rm { width: calc(var(--vw) * 92); height: calc(var(--vh) * 88); transition: transform 0.2s ease; }
-  .rm .sh-head .spacer { flex: 1; }
-  .rm .sh-head .tool { flex: none; height: calc(var(--vh) * 7); padding: 0 calc(var(--vw) * 1.8); display: flex; align-items: center; gap: 8px; }
-  .rm .sh-head .tool svg { width: 1.1em; height: 1.1em; stroke: currentColor; stroke-width: 3; fill: none; stroke-linecap: round; }
+  .rm .sh-head .spacer, .rl .sh-head .spacer { flex: 1; }
+  .rm .sh-head .tool, .rl .sh-head .tool { flex: none; height: calc(var(--vh) * 7); padding: 0 calc(var(--vw) * 1.8); display: flex; align-items: center; gap: 8px; }
+  .rm .sh-head .tool svg, .rl .sh-head .tool svg { width: 1.1em; height: 1.1em; stroke: currentColor; stroke-width: 3; fill: none; stroke-linecap: round; }
   .rm-body { flex: 1; min-height: 0; display: flex; gap: calc(var(--vw) * 1.6); padding: calc(var(--vh) * 2.2) calc(var(--vw) * 2); }
   .rm-clubs { flex: none; width: calc(var(--vw) * 20); display: flex; flex-direction: column; gap: calc(var(--vh) * 1.2); }
   .rm-club { height: calc(var(--vh) * 11); min-height: 56px; border-radius: 16px; background-color: var(--panel); border: 3px solid #3A473E; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--vw) * 1.6); font-size: calc(max(19px, calc(var(--vh) * 3.3)) + 2px); }
@@ -609,7 +613,7 @@
   }
   .toast[hidden] { display: none; }
   body:not([data-view="timer"]) .toast.goal { display: none; }   /* 골 토스트는 타이머 화면에서만 */
-  body[data-view="team"] .toast { bottom: auto; top: calc(var(--vh) * 13); }   /* 팀 구성: 결과(팀 카드)를 가리지 않게 위쪽 입력 영역 위에 */
+  body[data-view="team"] .toast { bottom: calc(var(--vh) * 9.8 + 14px); }   /* 팀 구성: 하단 버튼 줄 바로 위 */
   .toast .tool { flex: none; height: calc(var(--vh) * 6.4); padding: 0 calc(var(--vw) * 1.6); }
 
   /* 점수판은 누르는 곳이 아니라 평평한 판, 골 기록 버튼만 입체 */
@@ -806,10 +810,9 @@
   </div>
   <div class="sheet-dim" id="loadSheet" hidden>
     <div class="sheet rl">
-      <div class="sh-head"><span class="sh-title">선수단 불러오기</span></div>
-      <div class="rl-list" id="rlList"></div>
+      <div class="sh-head"><span class="sh-title">선수단 불러오기</span><span class="spacer"></span><button class="rl-x" id="rlCancel" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="rl-note" id="rlNote"></div>
-      <div class="sh-foot"><span class="spacer"></span><button class="tool" id="rlCancel">취소</button></div>
+      <div class="rl-list" id="rlList"></div>
     </div>
   </div>
   <div class="sheet-dim" id="rosterSheet" hidden>
@@ -843,7 +846,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.5';
+  var APP_VERSION = '0.9.7';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
@@ -1814,12 +1817,10 @@
     var h = '';
     CL.forEach(function (c) {
       var ms = c.members;
-      h += '<button class="rl-item" data-club="' + c.id + '"' + (ms.length ? '' : ' disabled') + '><span class="rl-name">' + esc(c.name) + '</span>' +
-        '<span class="rl-sub">' + (ms.length ? ms.map(function (m) { return esc(m.name); }).join(' · ') : '선수단 관리에서 선수를 등록해 주세요') + '</span>' +
-        '<span class="rl-cnt">' + ms.length + '명</span></button>';
+      h += '<button class="rl-item" data-club="' + c.id + '"' + (ms.length ? '' : ' disabled') + '><span class="rl-name">' + esc(c.name) + '</span></button>';
     });
     $('rlList').innerHTML = h;
-    $('rlNote').textContent = '고르면 지금 팀원은 비워지고, 선수들이 ' + T.teams.map(function (t) { return COLORS[t.color].name; }).join('·') + ' 팀에 랜덤으로 고르게 들어가요.';
+    $('rlNote').textContent = '선택한 선수단의 선수들이 랜덤으로 배치돼요.';
     elLoad.hidden = false;
   }
   function closeLoad() { elLoad.hidden = true; }
