@@ -400,8 +400,8 @@
   .tools .tool.armed { background-color: var(--red); border-color: var(--red); color: #fff; }
   /* + 팀 추가: 점선 (팀이 3개면 사라짐) */
   .tfield .addto.addteam { background: rgba(255,255,255,0.04); background-image: none !important; border: 3px dashed #8FA197; color: #E6EDE8; box-shadow: none !important; }
-  /* 이적(초록)·방출(빨강) 점선 박스 */
-  .moveto { background: rgba(10,92,43,0.40); border: 3px dashed #3FD27A; color: #9BF0BC; }
+  /* 이적(파랑)·방출(빨강) 점선 박스 */
+  .moveto { background: rgba(20,86,224,0.28); border: 3px dashed #4C8DFF; color: #B3CDFF; }
   .outbox { flex: none; width: 100%; min-height: 56px; height: calc(var(--vh) * 7); border-radius: 14px; font-size: max(17px, calc(var(--vh) * 2.8)); background: rgba(122,23,18,0.35); border: 3px dashed #E0574E; color: #FFB4AE; }
   .outbox.armed { background: var(--red); border: 3px solid var(--red); color: #fff; font-weight: 700; }
   /* 팀 구성 하단: 선수단 불러오기(초록) · 선수단 관리 · 초기화(어두운 빨강, 한 번 누르면 쨍한 빨강) */
@@ -814,7 +814,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.0';
+  var APP_VERSION = '0.9.1';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
