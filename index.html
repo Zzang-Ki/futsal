@@ -106,10 +106,10 @@
     background-image: url(Timer_BG.jpg);
     background-size: cover; background-position: center; background-repeat: no-repeat;
   }
-  #viewTimer::before { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); pointer-events: none; }
+  #viewTimer::before { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: transparent; pointer-events: none; }
   #viewTimer > * { position: relative; z-index: 1; }
   body.flash #viewTimer::before { animation: flashOv 0.5s steps(1) 8; }
-  @keyframes flashOv { 0% { background: var(--yellow); } 50% { background: rgba(0,0,0,0.6); } }
+  @keyframes flashOv { 0% { background: var(--yellow); } 50% { background: transparent; } }
 
   /* ---------- 설정 ---------- */
   /* 설정 버튼 크기: 태블릿 화면(3504×2190) 기준 가로 400 × 세로 180 고정 (화면 비율로 환산) */
@@ -846,7 +846,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.8';
+  var APP_VERSION = '0.9.9';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
