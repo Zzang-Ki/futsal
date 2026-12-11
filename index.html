@@ -324,7 +324,7 @@
   .chip .sw-ico { height: 58%; width: auto; max-width: 60%; }
   .chip.sel { display: flex; align-items: center; justify-content: center; }
   .chip.locked { pointer-events: none; }
-  .chip.other { opacity: 1; background-image: none !important; box-shadow: none !important; border-color: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7) !important; display: flex; align-items: center; justify-content: center; }
+  .chip.other { opacity: 1; background-image: none !important; box-shadow: none !important; border-color: rgba(255,255,255,0.12); color: #FFFFFF !important; display: flex; align-items: center; justify-content: center; }
   .swap-ico { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .bar-mid { flex: none; display: flex; gap: calc(var(--vw) * 0.6); }
   .seg { display: flex; gap: calc(var(--vw) * 0.4); }
@@ -419,8 +419,8 @@
   .outbox.armed { background: var(--red); border: 3px solid var(--red); color: #fff; font-weight: 700; }
   /* 팀 구성 하단: 선수단 불러오기(초록) · 선수단 관리 · 초기화(어두운 빨강, 한 번 누르면 쨍한 빨강) */
   #viewTeam .tools .tool.load { background-color: var(--green); border-color: #5BF095; color: #04130A; font-weight: 700; }
-  #viewTeam .tools .tool.reset { background-color: var(--red-dark); border-color: #A3231B; color: #fff; }
-  #viewTeam .tools .tool.reset.armed { background-color: var(--red); border-color: var(--red); }
+  .tools .tool.reset { background-color: var(--red-dark); border-color: #A3231B; color: #fff; }
+  .tools .tool.reset.armed { background-color: var(--red); border-color: var(--red); }
 
   /* ---------- 선수단 불러오기 ---------- */
   .rl { width: calc(var(--vw) * 62); }
@@ -755,8 +755,7 @@
       <button class="tool" data-pen="#FF3B30"><i style="background:#FF3B30"></i>빨강 펜</button>
       <button class="tool sel" data-pen="#FFD60A"><i style="background:#FFD60A"></i>노랑 펜</button>
       <button class="tool" id="undo" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>되돌리기</button>
-      <button class="tool" id="clearInk">펜 모두 지우기</button>
-      <button class="tool" id="resetPieces">말 원위치</button>
+      <button class="tool reset" id="boardReset">초기화</button>
     </div>
   </div>
 
@@ -811,7 +810,7 @@
           <div class="rm-head"><span class="t" id="rmTitle"></span><span class="c" id="rmCount"></span><span class="h" id="rmHint"></span></div>
           <div class="rm-names" id="rmNames"></div>
           <div class="rm-bar" id="rmBar">
-            <span class="lab" id="rmLab">새 선수</span>
+            <span class="lab" id="rmLab">선수 등록</span>
             <input id="rmInput" type="text" maxlength="60" enterkeyhint="done" autocomplete="off">
             <button class="tool go" id="rmGo">영입</button>
             <button class="tool del" id="rmDel" hidden>방출</button>
@@ -827,7 +826,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.3';
+  var APP_VERSION = '0.9.4';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
@@ -1609,8 +1608,10 @@
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pen) { penColor = b.dataset.pen; eraser = false; syncTools(); }
     else if (b.id === 'undo') undo();
-    else if (b.id === 'clearInk') { if (B.strokes.length) { snap(); B.strokes = []; redraw(); saveBoard(); } }
-    else if (b.id === 'resetPieces') { snap(); formation(); renderBoard(); }
+  });
+  /* 초기화: 펜 그림을 지우고 말·공을 원위치 (두 번 눌러야 실행, 되돌리기로 살릴 수 있음) */
+  twoTap($('boardReset'), '초기화', '한 번 더 누르면 초기화', function () {
+    snap(); B.strokes = []; formation(); redraw(); renderBoard(); saveBoard();
   });
 
   renderBoard();
@@ -1857,7 +1858,7 @@
     if (rmSel && i < 0) rmSel = null;
     rmDisarm();
     $('rmBar').classList.toggle('edit', !!rmSel);
-    $('rmLab').textContent = rmSel ? '이름 수정' : '새 선수';
+    $('rmLab').textContent = rmSel ? '이름 수정' : '선수 등록';
     $('rmGo').textContent = rmSel ? '수정 완료' : '영입';
     elRmDel.hidden = !rmSel;
     elRmInput.placeholder = rmSel ? '' : '이름 입력 (띄어쓰기로 여러 명)';
