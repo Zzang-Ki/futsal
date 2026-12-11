@@ -354,13 +354,14 @@
     box-shadow: 0 6px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
   }
   .tf-name { flex: 1; }
-  .tf-team { flex: none; }
+  .tf-team { flex: 1 1 0; }
+  .tf-name { flex: 1 1 0; }
   /* 팀 버튼은 한 크기로 고정(타이머 설정 버튼과 같은 400×180), 팀이 늘면 팀 선택 박스가 그만큼 넓어지고 이름 입력칸이 줄어든다 */
   .tfield input { height: var(--opth); }
-  .tfield .addto { width: var(--optw); height: var(--opth); min-height: 0; padding: 0; font-size: max(18px, calc(var(--vh) * 3)); }
+  .tfield .addto { flex: 1 1 0; width: auto; height: var(--opth); min-height: 0; padding: 0; font-size: max(18px, calc(var(--vh) * 3)); }
   .tfield > label { font-size: calc(max(17px, calc(var(--vh) * 2.9)) + 4px + 2pt); font-weight: 400; color: #E6EDE8; line-height: 1.1; }   /* 경기 시간·종료 전 알림 제목과 같은 글자 */
   #viewTeam .tools .tool { font-size: max(15px, calc(var(--vh) * 2.4)); }   /* 하단 버튼 글자 = 팀 해체 글자와 같은 크기 */
-  .addbtns { display: flex; gap: calc(var(--vw) * 0.8); }
+  .addbtns { display: flex; gap: calc(var(--vw) * 0.8); width: 100%; }
   .team-add input {
     flex: none; min-width: 0; min-height: 56px; height: calc(var(--vh) * 7.5); padding: 0 calc(var(--vw) * 1.4);
     font-size: max(18px, calc(var(--vh) * 3)); color: var(--text);
@@ -397,6 +398,65 @@
   .moveto { width: 100%; min-height: 56px; height: calc(var(--vh) * 7); border-radius: 14px; font-size: max(17px, calc(var(--vh) * 2.8)); background: rgba(255,255,255,0.06); border: 3px dashed #fff; }
   .tempty { color: #6B7A70; font-size: max(15px, calc(var(--vh) * 2.4)); padding: calc(var(--vh) * 0.6) calc(var(--vw) * 0.2); }
   .tools .tool.armed { background-color: var(--red); border-color: var(--red); color: #fff; }
+  /* + 팀 추가: 점선 (팀이 3개면 사라짐) */
+  .tfield .addto.addteam { background: rgba(255,255,255,0.04); background-image: none !important; border: 3px dashed #8FA197; color: #E6EDE8; box-shadow: none !important; }
+  /* 이적(초록)·방출(빨강) 점선 박스 */
+  .moveto { background: rgba(10,92,43,0.40); border: 3px dashed #3FD27A; color: #9BF0BC; }
+  .outbox { flex: none; width: 100%; min-height: 56px; height: calc(var(--vh) * 7); border-radius: 14px; font-size: max(17px, calc(var(--vh) * 2.8)); background: rgba(122,23,18,0.35); border: 3px dashed #E0574E; color: #FFB4AE; }
+  .outbox.armed { background: var(--red); border: 3px solid var(--red); color: #fff; font-weight: 700; }
+  /* 팀 구성 하단: 선수단 불러오기(초록) · 선수단 관리 · 초기화(어두운 빨강, 한 번 누르면 쨍한 빨강) */
+  #viewTeam .tools .tool.load { background-color: var(--green); border-color: #5BF095; color: #04130A; font-weight: 700; }
+  #viewTeam .tools .tool.reset { background-color: var(--red-dark); border-color: #A3231B; color: #fff; }
+  #viewTeam .tools .tool.reset.armed { background-color: var(--red); border-color: var(--red); }
+
+  /* ---------- 선수단 불러오기 ---------- */
+  .rl { width: calc(var(--vw) * 62); }
+  .rl .sh-head, .rm .sh-head { background: #1F2A23; margin-bottom: 0; align-items: center; }
+  .rl .sh-title, .rm .sh-title { font-size: calc(max(20px, calc(var(--vh) * 3.4)) + 4px); }
+  .rl-list { display: flex; flex-direction: column; gap: calc(var(--vh) * 1.4); padding: calc(var(--vh) * 2.4) calc(var(--vw) * 2) 0; }
+  .rl-item { display: flex; align-items: center; gap: calc(var(--vw) * 1.4); min-height: 56px; height: calc(var(--vh) * 11); padding: 0 calc(var(--vw) * 2); border-radius: 16px; background-color: var(--panel); border: 3px solid #3A473E; color: #fff; text-align: left; }
+  .rl-item:disabled { opacity: 0.45; }
+  .rl-name { flex: none; font-size: calc(max(20px, calc(var(--vh) * 3.6)) + 2px); }
+  .rl-sub { flex: 1; min-width: 0; font-size: max(15px, calc(var(--vh) * 2.3)); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rl-cnt { flex: none; font-size: max(16px, calc(var(--vh) * 2.6)); color: #FFE27A; }
+  .rl-note { padding: calc(var(--vh) * 1.8) calc(var(--vw) * 2) 0; font-size: max(15px, calc(var(--vh) * 2.3)); color: var(--dim); }
+
+  /* ---------- 선수단 관리 ---------- */
+  .rm { width: calc(var(--vw) * 92); height: calc(var(--vh) * 88); transition: transform 0.2s ease; }
+  .rm .sh-head .spacer { flex: 1; }
+  .rm .sh-head .tool { flex: none; height: calc(var(--vh) * 7); padding: 0 calc(var(--vw) * 1.8); display: flex; align-items: center; gap: 8px; }
+  .rm .sh-head .tool svg { width: 1.1em; height: 1.1em; stroke: currentColor; stroke-width: 3; fill: none; stroke-linecap: round; }
+  .rm-body { flex: 1; min-height: 0; display: flex; gap: calc(var(--vw) * 1.6); padding: calc(var(--vh) * 2.2) calc(var(--vw) * 2); }
+  .rm-clubs { flex: none; width: calc(var(--vw) * 20); display: flex; flex-direction: column; gap: calc(var(--vh) * 1.2); }
+  .rm-club { height: calc(var(--vh) * 11); min-height: 56px; border-radius: 16px; background-color: var(--panel); border: 3px solid #3A473E; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--vw) * 1.6); font-size: calc(max(19px, calc(var(--vh) * 3.3)) + 2px); }
+  .rm-club small { font-size: 0.72em; color: var(--dim); }
+  .rm-club.sel { background-color: #F2BF22; color: #10204F; border-color: #FFD95A; font-weight: 700; }
+  .rm-club.sel small { color: #3A3410; }
+  .rm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--vh) * 1.6); }
+  .rm-head { display: flex; align-items: baseline; gap: calc(var(--vw) * 1); }
+  .rm-head .t { font-size: calc(max(17px, calc(var(--vh) * 2.9)) + 4px + 2pt); color: #E6EDE8; }
+  .rm-head .c { font-size: max(15px, calc(var(--vh) * 2.4)); color: var(--dim); }
+  .rm-head .h { margin-left: auto; font-size: max(15px, calc(var(--vh) * 2.3)); color: var(--dim); }
+  .rm-head .h.warn { color: #FFE27A; }
+  .rm-names { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: calc(var(--vw) * 0.7); padding: calc(var(--vh) * 1.6) calc(var(--vw) * 1.2); background: rgba(23,29,25,0.9); border: 2px solid var(--line); border-radius: 18px; }
+  .rm-empty { color: #6B7A70; font-size: max(15px, calc(var(--vh) * 2.4)); padding: calc(var(--vh) * 0.6) calc(var(--vw) * 0.2); }
+  .pchip { min-height: 56px; height: calc(var(--vh) * 7); min-width: 6.2em; padding: 0 calc(var(--vw) * 1.4); border-radius: 999px; font-size: max(18px, calc(var(--vh) * 3)); background-color: #2A332D; color: #fff; border: 2px solid #56655B; }
+  .pchip.sel { background-color: #fff; color: #111; border: 3px solid #FFD95A; box-shadow: 0 0 0 4px rgba(255,217,90,0.35) !important; font-weight: 700; }
+  .rm-names.editing .pchip:not(.sel) { opacity: 0.45; }
+  .rm-bar { flex: none; display: flex; gap: calc(var(--vw) * 0.8); align-items: center; padding: calc(var(--vh) * 1.4) calc(var(--vw) * 1.2); background: rgba(28,36,31,0.86); border: 2px solid rgba(255,255,255,0.16); border-radius: 18px; }
+  .rm-bar.edit { border-color: #FFD95A; }
+  .rm-bar .lab { flex: none; font-size: max(17px, calc(var(--vh) * 2.8)); color: #E6EDE8; width: calc(var(--vw) * 8); }
+  .rm-bar.edit .lab { color: #FFD95A; }
+  .rm-bar input { flex: 1; min-width: 0; height: calc(var(--vh) * 8.5); padding: 0 calc(var(--vw) * 1.4); font-size: max(18px, calc(var(--vh) * 3)); color: var(--text); background: #0F1411; border: 2px solid #3A473E; border-radius: 14px; outline: none; font-family: inherit; user-select: text; -webkit-user-select: text; }
+  .rm-bar input:focus { border-color: var(--yellow); }
+  .rm-bar input::placeholder { color: #6B7A70; }
+  .rm-bar.edit input { border-color: #FFD95A; }
+  /* 수정 완료·방출은 같은 길이, 방출을 한 번 누르면 방출만 길어진다 */
+  .rm-bar .tool { flex: none; width: calc(var(--vw) * 11); height: calc(var(--vh) * 8.5); transition: width 0.2s ease, background-color 0.2s ease, transform 0.06s ease-out, box-shadow 0.06s ease-out; white-space: nowrap; }
+  .rm-bar .go { background-color: var(--green); border-color: #5BF095; color: #04130A; font-weight: 700; }
+  .rm-bar .del { background-color: var(--red-dark); border-color: #A3231B; color: #fff; }
+  .rm-bar .del.armed { width: calc(var(--vw) * 19); background-color: var(--red); border-color: var(--red); }
+
   .tools { flex: none; display: flex; gap: calc(var(--vw) * 0.8); padding: calc(var(--vh) * 1.2) 0 calc(var(--vh) * 1.8); }
   .tool {
     flex: 1; min-height: 56px; height: calc(var(--vh) * 8);
@@ -525,6 +585,7 @@
   }
   .toast[hidden] { display: none; }
   body:not([data-view="timer"]) .toast.goal { display: none; }   /* 골 토스트는 타이머 화면에서만 */
+  body[data-view="team"] .toast { bottom: auto; top: calc(var(--vh) * 13); }   /* 팀 구성: 결과(팀 카드)를 가리지 않게 위쪽 입력 영역 위에 */
   .toast .tool { flex: none; height: calc(var(--vh) * 6.4); padding: 0 calc(var(--vw) * 1.6); }
 
   /* 점수판은 누르는 곳이 아니라 평평한 판, 골 기록 버튼만 입체 */
@@ -699,9 +760,9 @@
     </div>
     <div class="team-grid" id="teamGrid"></div>
     <div class="tools">
-      <button class="tool" id="tAdd">팀 창단</button>
-      <button class="tool" id="tClear">팀원 초기화</button>
-      <button class="tool" id="tReset">전체 초기화</button>
+      <button class="tool load" id="tLoad">선수단 불러오기</button>
+      <button class="tool" id="tRoster">선수단 관리</button>
+      <button class="tool reset" id="tReset">초기화</button>
     </div>
   </div>
 
@@ -720,6 +781,32 @@
       </div>
     </div>
   </div>
+  <div class="sheet-dim" id="loadSheet" hidden>
+    <div class="sheet rl">
+      <div class="sh-head"><span class="sh-title">선수단 불러오기</span></div>
+      <div class="rl-list" id="rlList"></div>
+      <div class="rl-note" id="rlNote"></div>
+      <div class="sh-foot"><span class="spacer"></span><button class="tool" id="rlCancel">취소</button></div>
+    </div>
+  </div>
+  <div class="sheet-dim" id="rosterSheet" hidden>
+    <div class="sheet rm" id="rmSheet">
+      <div class="sh-head"><span class="sh-title">선수단 관리</span><span class="spacer"></span><button class="tool" id="rmClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>닫기</button></div>
+      <div class="rm-body">
+        <div class="rm-clubs" id="rmClubs"></div>
+        <div class="rm-main">
+          <div class="rm-head"><span class="t" id="rmTitle"></span><span class="c" id="rmCount"></span><span class="h" id="rmHint"></span></div>
+          <div class="rm-names" id="rmNames"></div>
+          <div class="rm-bar" id="rmBar">
+            <span class="lab" id="rmLab">새 선수</span>
+            <input id="rmInput" type="text" maxlength="60" enterkeyhint="done" autocomplete="off">
+            <button class="tool go" id="rmGo">영입</button>
+            <button class="tool del" id="rmDel" hidden>방출</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast" hidden><span id="toastMsg"></span><button class="tool" id="toastUndo">되돌리기</button></div>
 </div><!-- #app -->
 
@@ -727,7 +814,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.8.34';
+  var APP_VERSION = '0.9.0';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
@@ -932,6 +1019,8 @@
   document.addEventListener('keydown', function (e) {
     if (e.target && e.target.tagName === 'INPUT') return;   /* 이름 입력 중에는 무시 */
     if (!$('goalSheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
+    if (!$('loadSheet').hidden) { if (e.key === 'Escape') $('loadSheet').hidden = true; return; }
+    if (!$('rosterSheet').hidden) { if (e.key === 'Escape') $('rmClose').click(); return; }
     if (e.code === 'Space') { e.preventDefault(); elMain.click(); }
   });
 
@@ -1084,7 +1173,7 @@
     black:  { name: '검정', bg: '#1A1A1A', fg: '#FFFFFF', bd: '#FFFFFF', tint: '#1A1A1A', tfg: '#FFFFFF', pbg: '#F4F4F4', pfg: '#111111' }   /* 하양·검정은 눌렀을 때 서로 반전 */
   };
   var CORDER = ['red', 'blue', 'yellow', 'green', 'white', 'black'];
-  var MAX_TEAMS = 4;
+  var MAX_TEAMS = 3;
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1517,7 +1606,7 @@
   /* ================= 팀 화면 ================= */
   var elName = $('nameInput'), elGrid = $('teamGrid'), elAddBtns = $('addBtns');
   var selM = null, lastAdd = null;
-  var armDel = null, armDelTimer = null;
+  var armDel = null, armDelTimer = null, armOut = null, armOutTimer = null;
   function teamsChanged() {
     fixSides(T); saveTeams();
     if (selM && !findMember(selM)) selM = null;
@@ -1537,6 +1626,7 @@
       var c = COLORS[t.color];
       h += '<button class="addto" data-add="' + t.id + '" style="background-color:' + c.bg + ';color:' + c.fg + '">+ ' + c.name + '</button>';
     });
+    if (T.teams.length < MAX_TEAMS) h += '<button class="addto addteam" data-newteam="1">+ 팀 추가</button>';
     elAddBtns.innerHTML = h;
 
     var sel = selM ? findMember(selM) : null;
@@ -1559,14 +1649,17 @@
       t.members.forEach(function (m) {
         var on = m.id === selM;
         h += '<button class="mchip' + (on ? ' sel' : '') + '" data-member="' + m.id + '" style="background-color:' + (on ? c.pbg : c.tint) + ';color:' + (on ? c.pfg : (c.tfg || '#111')) + '">' + esc(m.name) + '</button>';
-        if (m.id === selM) h += '<button class="mdel" data-mdel="' + m.id + '">방출</button>';
       });
       h += '</div>';
+      /* 고른 선수의 팀 카드 맨 아래(팀 해체 위)에 방출 박스: 한 번 더 누르면 방출 */
+      if (sel && sel.team === t) {
+        var nm = esc(sel.team.members[sel.idx].name);
+        h += '<button class="outbox' + (armOut === selM ? ' armed' : '') + '" data-mdel="' + selM + '">' + (armOut === selM ? '한 번 더 누르면 ' + nm + ' 방출' : nm + ' 방출') + '</button>';
+      }
       if (T.teams.length > 2) h += '<button class="tdel' + (armDel === t.id ? ' armed' : '') + '" data-tdel="' + t.id + '">' + (armDel === t.id ? '한 번 더 누르면 팀 해체' : '팀 해체') + '</button>';
       h += '</section>';
     });
     elGrid.innerHTML = h;
-    $('tAdd').disabled = T.teams.length >= MAX_TEAMS;
   }
 
   function addNames(teamId) {
@@ -1582,6 +1675,7 @@
   elAddBtns.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   elAddBtns.addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   elAddBtns.addEventListener('click', function (e) {
+    if (e.target.closest('[data-newteam]')) { addTeam(); return; }
     var b = e.target.closest('[data-add]'); if (b) addNames(b.dataset.add);
   });
   elName.addEventListener('keydown', function (e) {
@@ -1598,8 +1692,14 @@
       var t = teamById(d.team); if (!t || t.color === d.color) return;
       t.color = d.color; teamsChanged();
     } else if (d.member) {
-      selM = selM === d.member ? null : d.member; renderTeams();
+      selM = selM === d.member ? null : d.member; disarmOut(); renderTeams();
     } else if (d.mdel) {
+      if (armOut !== d.mdel) {
+        armOut = d.mdel; clearTimeout(armOutTimer);
+        armOutTimer = setTimeout(function () { armOut = null; renderTeams(); }, 3000);
+        renderTeams(); return;
+      }
+      disarmOut();
       f = findMember(d.mdel); if (!f) return;
       f.team.members.splice(f.idx, 1); delete B.pos[d.mdel]; selM = null; teamsChanged();
     } else if (d.moveto) {
@@ -1619,11 +1719,12 @@
     }
   });
 
-  $('tAdd').addEventListener('click', function () {
+  function disarmOut() { clearTimeout(armOutTimer); armOut = null; }
+  function addTeam() {
     if (T.teams.length >= MAX_TEAMS) return;
     var free = CORDER.filter(function (k) { return !T.teams.some(function (t) { return t.color === k; }); })[0];
     T.teams.push({ id: uid(), color: free, members: [] }); teamsChanged();
-  });
+  }
   /* 두 번 눌러야 실행되는 버튼 (3초 안에 한 번 더) */
   function twoTap(el, label, armedLabel, fn) {
     var t = null;
@@ -1633,16 +1734,186 @@
       off(); fn();
     });
   }
-  /* 팀원 초기화: 팀과 색은 두고 이름만 모두 지운다 */
-  twoTap($('tClear'), '팀원 초기화', '한 번 더 누르면 팀원 초기화', function () {
-    T.teams.forEach(function (t) { t.members = []; }); B.pos = {}; selM = null; teamsChanged();
-  });
-  /* 전체 초기화: 처음 상태(빨강·파랑 2팀, 5:5)로 */
-  twoTap($('tReset'), '전체 초기화', '한 번 더 누르면 전체 초기화', function () {
+  /* 초기화: 처음 상태(빨강·파랑 2팀, 5:5)로. 선수단 명단은 그대로 */
+  twoTap($('tReset'), '초기화', '한 번 더 누르면 초기화', function () {
     T = defTeams(); B.pos = {}; selM = null; teamsChanged();
   });
 
   renderTeams();
+
+  /* ================= 선수단 (모임별 명단) ================= */
+  /* R[모임 id] = [{ id, name }] — 팀 구성과 따로 저장되고, 불러오기 때 같은 id로 팀에 들어간다 */
+  var RKEY = 'fm.rosters.v1';
+  var CLUBS = [{ id: 'hengs', name: '헹스츠' }, { id: 'matjip', name: '맛집' }, { id: 'snap', name: '스냅' }];
+  function loadRosters() {
+    var r = {}, o = null;
+    try { o = JSON.parse(localStorage.getItem(RKEY)); } catch (e) {}
+    CLUBS.forEach(function (c) {
+      var a = o && Array.isArray(o[c.id]) ? o[c.id] : [];
+      r[c.id] = a.filter(function (m) { return m && typeof m.id === 'string' && typeof m.name === 'string' && m.name; })
+                 .map(function (m) { return { id: m.id, name: m.name.slice(0, 6) }; });
+    });
+    return r;
+  }
+  var R = loadRosters();
+  function saveRosters() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
+  function clubById(id) { for (var i = 0; i < CLUBS.length; i++) if (CLUBS[i].id === id) return CLUBS[i]; return null; }
+
+  /* ---------- 불러오기: 모임을 고르면 지금 팀에 랜덤으로 고르게, 남는 사람은 왼쪽 팀부터 ---------- */
+  var elLoad = $('loadSheet');
+  function openLoad() {
+    var h = '';
+    CLUBS.forEach(function (c) {
+      var ms = R[c.id];
+      h += '<button class="rl-item" data-club="' + c.id + '"' + (ms.length ? '' : ' disabled') + '><span class="rl-name">' + esc(c.name) + '</span>' +
+        '<span class="rl-sub">' + (ms.length ? ms.map(function (m) { return esc(m.name); }).join(' · ') : '선수단 관리에서 선수를 영입해 주세요') + '</span>' +
+        '<span class="rl-cnt">' + ms.length + '명</span></button>';
+    });
+    $('rlList').innerHTML = h;
+    $('rlNote').textContent = '고르면 지금 팀원은 비워지고, 선수들이 ' + T.teams.map(function (t) { return COLORS[t.color].name; }).join('·') + ' 팀에 랜덤으로 고르게 들어가요.';
+    elLoad.hidden = false;
+  }
+  function closeLoad() { elLoad.hidden = true; }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  function loadClub(id) {
+    var c = clubById(id), ms = c ? R[id] : null; if (!ms || !ms.length) return;
+    var before = { T: JSON.parse(JSON.stringify(T)), pos: JSON.parse(JSON.stringify(B.pos)) };
+    var list = shuffle(ms.map(function (m) { return { id: m.id, name: m.name }; }));
+    var n = T.teams.length, base = Math.floor(list.length / n), extra = list.length % n, k = 0;
+    T.teams.forEach(function (t, i) {
+      var cnt = base + (i < extra ? 1 : 0);
+      t.members = list.slice(k, k + cnt); k += cnt;
+    });
+    B.pos = {}; selM = null; disarmOut();
+    closeLoad(); teamsChanged();
+    showToast(c.name + ' 선수단을 랜덤으로 배치했어요', null, 10000, function () {
+      T = before.T; B.pos = before.pos; selM = null; teamsChanged();
+    });
+  }
+  $('tLoad').addEventListener('click', openLoad);
+  $('rlCancel').addEventListener('click', closeLoad);
+  $('rlList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-club]'); if (b && !b.disabled) loadClub(b.dataset.club);
+  });
+
+  /* ---------- 선수단 관리 ---------- */
+  var elRoster = $('rosterSheet'), elRmInput = $('rmInput'), elRmDel = $('rmDel');
+  var rmClub = CLUBS[0].id, rmSel = null, rmArm = false, rmArmTimer = null, rmHintTimer = null;
+  try { var lastClub = localStorage.getItem('fm.rosterClub'); if (clubById(lastClub)) rmClub = lastClub; } catch (e) {}
+  var RM_HINT = '이름을 누르면 수정하거나 방출할 수 있어요';
+  function rmFind(id) { var ms = R[rmClub]; for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return i; return -1; }
+  function rmDisarm() { clearTimeout(rmArmTimer); rmArm = false; elRmDel.classList.remove('armed'); elRmDel.textContent = '방출'; }
+  function rmHint(msg) {
+    clearTimeout(rmHintTimer);
+    $('rmHint').textContent = msg || RM_HINT; $('rmHint').classList.toggle('warn', !!msg);
+    if (msg) rmHintTimer = setTimeout(function () { rmHint(); }, 2500);
+  }
+  function renderRoster() {
+    var h = '';
+    CLUBS.forEach(function (c) {
+      h += '<button class="rm-club' + (c.id === rmClub ? ' sel' : '') + '" data-rclub="' + c.id + '">' + esc(c.name) + '<small>' + R[c.id].length + '명</small></button>';
+    });
+    $('rmClubs').innerHTML = h;
+    var c = clubById(rmClub), ms = R[rmClub];
+    $('rmTitle').textContent = c.name + ' 선수단';
+    $('rmCount').textContent = ms.length + '명';
+    h = '';
+    ms.forEach(function (m) { h += '<button class="pchip' + (m.id === rmSel ? ' sel' : '') + '" data-rm="' + m.id + '">' + esc(m.name) + '</button>'; });
+    if (!ms.length) h = '<div class="rm-empty">아직 선수가 없어요. 아래에서 이름을 입력하고 영입해 주세요.</div>';
+    $('rmNames').innerHTML = h;
+    $('rmNames').classList.toggle('editing', !!rmSel);
+  }
+  /* 아래 입력줄: 평소엔 "새 선수 · 영입", 선수를 고르면 "이름 수정 · 수정 완료 · 방출" */
+  function renderRmBar() {
+    var i = rmSel ? rmFind(rmSel) : -1;
+    if (rmSel && i < 0) rmSel = null;
+    rmDisarm();
+    $('rmBar').classList.toggle('edit', !!rmSel);
+    $('rmLab').textContent = rmSel ? '이름 수정' : '새 선수';
+    $('rmGo').textContent = rmSel ? '수정 완료' : '영입';
+    elRmDel.hidden = !rmSel;
+    elRmInput.placeholder = rmSel ? '' : '이름 입력 (띄어쓰기로 여러 명)';
+    elRmInput.value = rmSel ? R[rmClub][i].name : '';
+  }
+  function rmSelect(id) { rmSel = id; renderRoster(); renderRmBar(); }
+  function openRoster() { rmSel = null; rmHint(); renderRoster(); renderRmBar(); elRoster.hidden = false; }
+  function closeRoster() {
+    if (document.activeElement === elRmInput) elRmInput.blur();
+    rmSel = null; rmDisarm(); elRoster.hidden = true; $('rmSheet').style.transform = '';
+  }
+  /* 선수 이름이 바뀌면 지금 팀에 들어가 있는 같은 선수 이름도 바꾼다 */
+  function syncName(id, name) {
+    var f = findMember(id); if (!f) return;
+    f.team.members[f.idx].name = name; teamsChanged();
+  }
+  function rmSubmit() {
+    var ms = R[rmClub];
+    if (rmSel) {
+      var i = rmFind(rmSel), nm = elRmInput.value.trim().replace(/\s+/g, '').slice(0, 6);
+      if (i < 0) { rmSelect(null); return; }
+      if (!nm) { elRmInput.focus(); return; }
+      if (ms.some(function (m) { return m.id !== rmSel && m.name === nm; })) { rmHint('이미 있는 이름이에요'); return; }
+      ms[i].name = nm; saveRosters(); syncName(rmSel, nm); rmSelect(null);
+      return;
+    }
+    var names = elRmInput.value.split(/[\s,，、]+/).map(function (x) { return x.trim().slice(0, 6); }).filter(Boolean);
+    if (!names.length) { elRmInput.focus(); return; }
+    var dup = false;
+    names.forEach(function (nm) {
+      if (ms.some(function (m) { return m.name === nm; })) { dup = true; return; }
+      ms.push({ id: uid(), name: nm });
+    });
+    saveRosters(); elRmInput.value = ''; renderRoster();
+    if (dup) rmHint('이미 있는 이름은 빼고 영입했어요');
+  }
+  $('tRoster').addEventListener('click', openRoster);
+  $('rmClose').addEventListener('click', closeRoster);
+  $('rmClubs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rclub]'); if (!b || b.dataset.rclub === rmClub) return;
+    rmClub = b.dataset.rclub; try { localStorage.setItem('fm.rosterClub', rmClub); } catch (x) {}
+    rmSel = null; rmHint(); renderRoster(); renderRmBar();
+  });
+  /* 이름을 누르면 선택, 같은 이름이나 빈 곳을 누르면 해제, 다른 이름을 누르면 그 선수로 */
+  $('rmNames').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rm]');
+    if (!b) { if (rmSel) rmSelect(null); return; }
+    rmSelect(rmSel === b.dataset.rm ? null : b.dataset.rm);
+  });
+  $('rmGo').addEventListener('click', rmSubmit);
+  /* 방출: 한 번 누르면 길어지며 "한 번 더 누르면 방출", 3초 안에 한 번 더 */
+  elRmDel.addEventListener('click', function () {
+    if (!rmSel) return;
+    if (!rmArm) {
+      rmArm = true; elRmDel.classList.add('armed'); elRmDel.textContent = '한 번 더 누르면 방출';
+      rmArmTimer = setTimeout(rmDisarm, 3000); return;
+    }
+    rmDisarm();
+    var i = rmFind(rmSel); if (i >= 0) { R[rmClub].splice(i, 1); saveRosters(); }
+    rmSelect(null);
+  });
+  /* 입력줄 버튼을 눌러도 키보드가 닫히지 않게 */
+  [$('rmGo'), elRmDel].forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { if (document.activeElement === elRmInput) e.preventDefault(); });
+    b.addEventListener('mousedown', function (e) { if (document.activeElement === elRmInput) e.preventDefault(); });
+  });
+  elRmInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); rmSubmit(); }
+  });
+  /* 태블릿 키보드가 아래 입력줄을 가리면 관리 창을 그만큼 위로 올린다 */
+  function liftRoster() {
+    var sh = $('rmSheet'), vv = window.visualViewport;
+    if (elRoster.hidden || !vv || document.activeElement !== elRmInput) { sh.style.transform = ''; return; }
+    sh.style.transform = '';
+    var bar = $('rmBar').getBoundingClientRect(), visBottom = vv.offsetTop + vv.height;
+    var over = bar.bottom + 12 - visBottom;
+    if (over > 0) sh.style.transform = 'translateY(' + (-over / (window.FM_SCALE || 1)) + 'px)';
+  }
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', liftRoster);
+  elRmInput.addEventListener('focus', function () { setTimeout(liftRoster, 300); });
+  elRmInput.addEventListener('blur', function () { $('rmSheet').style.transform = ''; });
 
 
   /* ================= 스코어 기록 ================= */
@@ -1786,10 +2057,10 @@
   /* ---------- 알림 + 되돌리기 ---------- */
   /* 골 토스트는 타이머 화면에서만 보이고, 10초도 타이머 화면에 있는 동안만 줄어든다
      (다른 화면에 갔다 오면 남은 시간만큼 다시 보인다) */
-  var toastTimer = null, toastGoal = null, toastLeft = 0, toastFrom = 0;
-  function showToast(msg, goalId, ms) {
-    $('toastMsg').textContent = msg; toastGoal = goalId;
-    $('toastUndo').hidden = !goalId;
+  var toastTimer = null, toastGoal = null, toastFn = null, toastLeft = 0, toastFrom = 0;
+  function showToast(msg, goalId, ms, undoFn) {
+    $('toastMsg').textContent = msg; toastGoal = goalId; toastFn = undoFn || null;
+    $('toastUndo').hidden = !goalId && !toastFn;
     $('toast').classList.toggle('goal', !!goalId);
     $('toast').hidden = false;
     clearTimeout(toastTimer); toastTimer = null;
@@ -1797,14 +2068,16 @@
     if (!goalId || view === 'timer') runToast();
   }
   function runToast() { toastFrom = Date.now(); toastTimer = setTimeout(hideToast, toastLeft); }
-  function hideToast() { clearTimeout(toastTimer); toastTimer = null; $('toast').hidden = true; toastGoal = null; }
+  function hideToast() { clearTimeout(toastTimer); toastTimer = null; $('toast').hidden = true; toastGoal = null; toastFn = null; }
   function toastViewChanged(v) {
     if ($('toast').hidden || !toastGoal) return;
     if (v !== 'timer' && toastTimer) { clearTimeout(toastTimer); toastTimer = null; toastLeft -= Date.now() - toastFrom; }
     else if (v === 'timer' && !toastTimer) runToast();
   }
   $('toastUndo').addEventListener('click', function () {
+    var fn = toastFn;
     if (toastGoal) removeGoal(toastGoal);
+    else if (fn) fn();
     showToast('되돌렸어요', null);
   });
 
