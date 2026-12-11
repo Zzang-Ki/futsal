@@ -99,11 +99,11 @@
   body:not([data-status="idle"]) .time { font-size: min(calc(var(--vw) * 23), calc(var(--vh) * 62)); }
   body.scoring:not([data-status="idle"]) .time { font-size: var(--clock); }
 
-  /* ---------- 타이머 배경 이미지 (Timer_BG.png 또는 Timer_BG.jpg, 없으면 검정) ---------- */
+  /* ---------- 타이머 배경 이미지 (Timer_BG.jpg, 없으면 검정) ---------- */
   #viewTimer {
     position: relative;
     background-color: var(--bg);
-    background-image: url(Timer_BG.png), url(Timer_BG.jpg);
+    background-image: url(Timer_BG.jpg);
     background-size: cover; background-position: center; background-repeat: no-repeat;
   }
   #viewTimer::before { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); pointer-events: none; }
@@ -846,7 +846,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.7';
+  var APP_VERSION = '0.9.8';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
