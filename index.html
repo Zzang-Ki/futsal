@@ -452,6 +452,17 @@
   .rm-head .h { margin-left: auto; font-size: max(15px, calc(var(--vh) * 2.3)); color: var(--dim); }
   .rm-head .h.warn { color: #FFE27A; }
   .rm-names { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: calc(var(--vw) * 0.7); padding: calc(var(--vh) * 1.6) calc(var(--vw) * 1.2); background: rgba(23,29,25,0.9); border: 2px solid var(--line); border-radius: 18px; }
+  .rm-head .spacer { flex: 1; }
+  .rm-head { align-items: center; }
+  .rm-head .tool.mini { flex: none; height: calc(var(--vh) * 6.4); min-height: 56px; padding: 0 calc(var(--vw) * 1.6); font-size: max(15px, calc(var(--vh) * 2.4)); display: flex; align-items: center; gap: 8px; }
+  .rm-head .tool.mini svg { width: 1.4em; height: 1.4em; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .rm-tip { flex: none; width: 100%; font-size: max(15px, calc(var(--vh) * 2.3)); color: var(--dim); padding: 0 calc(var(--vw) * 0.2) calc(var(--vh) * 0.4); }
+  .rm-tip.warn { color: #FFE27A; }
+  .rm-club .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rm-club.addclub { background: rgba(255,255,255,0.04); border: 3px dashed #8FA197; color: #E6EDE8; justify-content: center; }
+  .rm-club.addclub.on { border-color: #FFD95A; color: #FFD95A; }
+  .rm-bar[hidden], .rm-head[hidden] { display: none !important; }
+  #rmClubDel.armed { width: calc(var(--vw) * 19); }
   .rm-empty { color: #6B7A70; font-size: max(15px, calc(var(--vh) * 2.4)); padding: calc(var(--vh) * 0.6) calc(var(--vw) * 0.2); }
   .pchip { min-height: 56px; height: calc(var(--vh) * 7); min-width: 6.2em; padding: 0 calc(var(--vw) * 1.4); border-radius: 999px; font-size: max(18px, calc(var(--vh) * 3)); background-color: #2A332D; color: #fff; border: 2px solid #56655B; }
   .pchip.sel { background-color: #fff; color: #111; border: 3px solid #FFD95A; box-shadow: 0 0 0 4px rgba(255,217,90,0.35) !important; font-weight: 700; }
@@ -807,7 +818,13 @@
       <div class="rm-body">
         <div class="rm-clubs" id="rmClubs"></div>
         <div class="rm-main">
-          <div class="rm-head"><span class="t" id="rmTitle"></span><span class="c" id="rmCount"></span><span class="h" id="rmHint"></span></div>
+          <div class="rm-bar edit" id="rmTop" hidden>
+            <span class="lab" id="rmTopLab">선수단 이름</span>
+            <input id="rmClubInput" type="text" maxlength="20" enterkeyhint="done" autocomplete="off" placeholder="예: 수요풋살">
+            <button class="tool go" id="rmClubGo">만들기</button>
+            <button class="tool del" id="rmClubDel" hidden>선수단 해체</button>
+          </div>
+          <div class="rm-head" id="rmHead"><span class="t" id="rmTitle"></span><span class="c" id="rmCount"></span><span class="spacer"></span><button class="tool mini" id="rmRename"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>수정</button></div>
           <div class="rm-names" id="rmNames"></div>
           <div class="rm-bar" id="rmBar">
             <span class="lab" id="rmLab">선수 등록</span>
@@ -826,7 +843,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.4';
+  var APP_VERSION = '0.9.5';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
@@ -1768,31 +1785,37 @@
   renderTeams();
 
   /* ================= 선수단 (모임별 명단) ================= */
-  /* R[모임 id] = [{ id, name }] — 팀 구성과 따로 저장되고, 불러오기 때 같은 id로 팀에 들어간다 */
-  var RKEY = 'fm.rosters.v1';
-  var CLUBS = [{ id: 'hengs', name: '헹스츠' }, { id: 'matjip', name: '맛집' }, { id: 'snap', name: '스냅' }];
-  function loadRosters() {
-    var r = {}, o = null;
-    try { o = JSON.parse(localStorage.getItem(RKEY)); } catch (e) {}
-    CLUBS.forEach(function (c) {
-      var a = o && Array.isArray(o[c.id]) ? o[c.id] : [];
-      r[c.id] = a.filter(function (m) { return m && typeof m.id === 'string' && typeof m.name === 'string' && m.name; })
-                 .map(function (m) { return { id: m.id, name: m.name.slice(0, 6) }; });
-    });
-    return r;
+  /* CL = [{ id, name, members: [{ id, name }] }] — 팀 구성과 따로 저장되고, 불러오기 때 같은 id로 팀에 들어간다 */
+  var RKEY = 'fm.rosters.v2', MAX_CLUBS = 5;
+  var DEF_CLUBS = [{ id: 'hengs', name: '헹스츠' }, { id: 'matjip', name: '맛집' }, { id: 'snap', name: '스냅' }];
+  function cleanMembers(a) {
+    return (Array.isArray(a) ? a : []).filter(function (m) { return m && typeof m.id === 'string' && typeof m.name === 'string' && m.name; })
+      .map(function (m) { return { id: m.id, name: m.name.slice(0, 6) }; });
   }
-  var R = loadRosters();
-  function saveRosters() { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch (e) {} }
-  function clubById(id) { for (var i = 0; i < CLUBS.length; i++) if (CLUBS[i].id === id) return CLUBS[i]; return null; }
+  function loadRosters() {
+    var o = null, old = null;
+    try { o = JSON.parse(localStorage.getItem(RKEY)); } catch (e) {}
+    if (o && Array.isArray(o.clubs)) {
+      var list = o.clubs.filter(function (c) { return c && typeof c.id === 'string' && typeof c.name === 'string' && c.name; }).slice(0, MAX_CLUBS)
+        .map(function (c) { return { id: c.id, name: c.name.slice(0, 8), members: cleanMembers(c.members) }; });
+      if (list.length) return list;
+    }
+    /* v0.9.0~0.9.4 저장본(모임 3개 고정)은 그대로 옮겨 온다 */
+    try { old = JSON.parse(localStorage.getItem('fm.rosters.v1')); } catch (e) {}
+    return DEF_CLUBS.map(function (c) { return { id: c.id, name: c.name, members: cleanMembers(old && old[c.id]) }; });
+  }
+  var CL = loadRosters();
+  function saveRosters() { try { localStorage.setItem(RKEY, JSON.stringify({ clubs: CL })); } catch (e) {} }
+  function clubById(id) { for (var i = 0; i < CL.length; i++) if (CL[i].id === id) return CL[i]; return null; }
 
   /* ---------- 불러오기: 모임을 고르면 지금 팀에 랜덤으로 고르게, 남는 사람은 왼쪽 팀부터 ---------- */
   var elLoad = $('loadSheet');
   function openLoad() {
     var h = '';
-    CLUBS.forEach(function (c) {
-      var ms = R[c.id];
+    CL.forEach(function (c) {
+      var ms = c.members;
       h += '<button class="rl-item" data-club="' + c.id + '"' + (ms.length ? '' : ' disabled') + '><span class="rl-name">' + esc(c.name) + '</span>' +
-        '<span class="rl-sub">' + (ms.length ? ms.map(function (m) { return esc(m.name); }).join(' · ') : '선수단 관리에서 선수를 영입해 주세요') + '</span>' +
+        '<span class="rl-sub">' + (ms.length ? ms.map(function (m) { return esc(m.name); }).join(' · ') : '선수단 관리에서 선수를 등록해 주세요') + '</span>' +
         '<span class="rl-cnt">' + ms.length + '명</span></button>';
     });
     $('rlList').innerHTML = h;
@@ -1805,9 +1828,9 @@
     return a;
   }
   function loadClub(id) {
-    var c = clubById(id), ms = c ? R[id] : null; if (!ms || !ms.length) return;
+    var c = clubById(id); if (!c || !c.members.length) return;
     var before = { T: JSON.parse(JSON.stringify(T)), pos: JSON.parse(JSON.stringify(B.pos)) };
-    var list = shuffle(ms.map(function (m) { return { id: m.id, name: m.name }; }));
+    var list = shuffle(c.members.map(function (m) { return { id: m.id, name: m.name }; }));
     var n = T.teams.length, base = Math.floor(list.length / n), extra = list.length % n, k = 0;
     T.teams.forEach(function (t, i) {
       var cnt = base + (i < extra ? 1 : 0);
@@ -1826,33 +1849,46 @@
   });
 
   /* ---------- 선수단 관리 ---------- */
-  var elRoster = $('rosterSheet'), elRmInput = $('rmInput'), elRmDel = $('rmDel');
-  var rmClub = CLUBS[0].id, rmSel = null, rmArm = false, rmArmTimer = null, rmHintTimer = null;
+  /* rmMode: null(평소) | 'add'(선수단 추가) | 'rename'(선수단 이름 수정) — 위쪽 이름 줄은 이때만 보인다 */
+  var elRoster = $('rosterSheet'), elRmInput = $('rmInput'), elRmDel = $('rmDel'), elClubInput = $('rmClubInput');
+  var rmClub = CL[0].id, rmSel = null, rmMode = null, rmArm = false, rmArmTimer = null, rmWarn = '', rmWarnTimer = null;
   try { var lastClub = localStorage.getItem('fm.rosterClub'); if (clubById(lastClub)) rmClub = lastClub; } catch (e) {}
-  var RM_HINT = '이름을 누르면 수정하거나 방출할 수 있어요';
-  function rmFind(id) { var ms = R[rmClub]; for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return i; return -1; }
+  function curClub() { return clubById(rmClub) || CL[0]; }
+  function rmFind(id) { var ms = curClub().members; for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return i; return -1; }
   function rmDisarm() { clearTimeout(rmArmTimer); rmArm = false; elRmDel.classList.remove('armed'); elRmDel.textContent = '방출'; }
   function rmHint(msg) {
-    clearTimeout(rmHintTimer);
-    $('rmHint').textContent = msg || RM_HINT; $('rmHint').classList.toggle('warn', !!msg);
-    if (msg) rmHintTimer = setTimeout(function () { rmHint(); }, 2500);
+    clearTimeout(rmWarnTimer); rmWarn = msg || ''; renderTip();
+    if (msg) rmWarnTimer = setTimeout(function () { rmWarn = ''; renderTip(); }, 2500);
+  }
+  /* 안내 문구: 명단 영역 안쪽 맨 위 */
+  function renderTip() {
+    var el = $('rmTip'); if (!el) return;
+    var c = curClub(), msg;
+    if (rmMode === 'add') msg = '선수단 이름을 정하고 만들기를 누르면, 여기에 선수를 등록할 수 있어요.';
+    else if (rmMode === 'rename') msg = '새 이름을 입력하고 수정 완료를 눌러 주세요.';
+    else if (!c.members.length) msg = '아직 선수가 없어요. 아래에서 이름을 입력하고 영입해 주세요.';
+    else msg = '이름을 누르면 수정하거나 방출할 수 있어요.';
+    el.textContent = rmWarn || msg; el.classList.toggle('warn', !!rmWarn);
   }
   function renderRoster() {
-    var h = '';
-    CLUBS.forEach(function (c) {
-      h += '<button class="rm-club' + (c.id === rmClub ? ' sel' : '') + '" data-rclub="' + c.id + '">' + esc(c.name) + '<small>' + R[c.id].length + '명</small></button>';
+    var c = curClub(), h = '';
+    CL.forEach(function (x) {
+      h += '<button class="rm-club' + (x.id === c.id && rmMode !== 'add' ? ' sel' : '') + '" data-rclub="' + x.id + '"><span class="nm">' + esc(x.name) + '</span><small>' + x.members.length + '명</small></button>';
     });
+    if (CL.length < MAX_CLUBS) h += '<button class="rm-club addclub' + (rmMode === 'add' ? ' on' : '') + '" data-addclub="1">+ 선수단 추가</button>';
     $('rmClubs').innerHTML = h;
-    var c = clubById(rmClub), ms = R[rmClub];
-    $('rmTitle').textContent = c.name + ' 선수단';
-    $('rmCount').textContent = ms.length + '명';
-    h = '';
-    ms.forEach(function (m) { h += '<button class="pchip' + (m.id === rmSel ? ' sel' : '') + '" data-rm="' + m.id + '">' + esc(m.name) + '</button>'; });
-    if (!ms.length) h = '<div class="rm-empty">아직 선수가 없어요. 아래에서 이름을 입력하고 영입해 주세요.</div>';
+    $('rmTop').hidden = !rmMode;
+    $('rmHead').hidden = !!rmMode;
+    $('rmBar').hidden = !!rmMode;
+    $('rmTitle').textContent = c.name;
+    $('rmCount').textContent = c.members.length + '명';
+    h = '<div class="rm-tip" id="rmTip"></div>';
+    if (rmMode !== 'add') c.members.forEach(function (m) { h += '<button class="pchip' + (m.id === rmSel ? ' sel' : '') + '" data-rm="' + m.id + '">' + esc(m.name) + '</button>'; });
     $('rmNames').innerHTML = h;
     $('rmNames').classList.toggle('editing', !!rmSel);
+    renderTip();
   }
-  /* 아래 입력줄: 평소엔 "새 선수 · 영입", 선수를 고르면 "이름 수정 · 수정 완료 · 방출" */
+  /* 아래 입력줄: 평소엔 "선수 등록 · 영입", 선수를 고르면 "이름 수정 · 수정 완료 · 방출" */
   function renderRmBar() {
     var i = rmSel ? rmFind(rmSel) : -1;
     if (rmSel && i < 0) rmSel = null;
@@ -1862,21 +1898,46 @@
     $('rmGo').textContent = rmSel ? '수정 완료' : '영입';
     elRmDel.hidden = !rmSel;
     elRmInput.placeholder = rmSel ? '' : '이름 입력 (띄어쓰기로 여러 명)';
-    elRmInput.value = rmSel ? R[rmClub][i].name : '';
+    elRmInput.value = rmSel ? curClub().members[i].name : '';
   }
   function rmSelect(id) { rmSel = id; renderRoster(); renderRmBar(); }
-  function openRoster() { rmSel = null; rmHint(); renderRoster(); renderRmBar(); elRoster.hidden = false; }
+  /* 위쪽 선수단 이름 줄 (추가·이름 수정) */
+  var elClubDel = $('rmClubDel'), clubArm = false, clubArmTimer = null;
+  function clubDisarm() { clearTimeout(clubArmTimer); clubArm = false; elClubDel.classList.remove('armed'); elClubDel.textContent = '선수단 해체'; }
+  function setMode(m) {
+    rmMode = m; rmSel = null; rmWarn = ''; clubDisarm();
+    $('rmClubGo').textContent = m === 'rename' ? '수정 완료' : '만들기';
+    $('rmTopLab').textContent = m === 'rename' ? '선수단 수정' : '선수단 이름';
+    elClubDel.hidden = m !== 'rename' || CL.length < 2;   /* 마지막 하나는 해체할 수 없다 */
+    elClubInput.value = m === 'rename' ? curClub().name : '';
+    renderRoster(); renderRmBar();
+  }
+  function openRoster() { rmSel = null; rmMode = null; rmWarn = ''; renderRoster(); renderRmBar(); elRoster.hidden = false; }
   function closeRoster() {
-    if (document.activeElement === elRmInput) elRmInput.blur();
-    rmSel = null; rmDisarm(); elRoster.hidden = true; $('rmSheet').style.transform = '';
+    clubDisarm();
+    if (document.activeElement === elRmInput || document.activeElement === elClubInput) document.activeElement.blur();
+    rmSel = null; rmMode = null; rmDisarm(); elRoster.hidden = true; $('rmSheet').style.transform = '';
   }
   /* 선수 이름이 바뀌면 지금 팀에 들어가 있는 같은 선수 이름도 바꾼다 */
   function syncName(id, name) {
     var f = findMember(id); if (!f) return;
     f.team.members[f.idx].name = name; teamsChanged();
   }
+  function clubSubmit() {
+    var nm = elClubInput.value.trim().replace(/\s+/g, ' ').slice(0, 8);
+    if (!nm) { elClubInput.focus(); return; }
+    var editing = rmMode === 'rename' ? curClub() : null;
+    if (CL.some(function (x) { return x !== editing && x.name === nm; })) { rmHint('이미 있는 선수단 이름이에요'); return; }
+    if (editing) editing.name = nm;
+    else {
+      if (CL.length >= MAX_CLUBS) return;
+      var c = { id: uid(), name: nm, members: [] }; CL.push(c); rmClub = c.id;
+      try { localStorage.setItem('fm.rosterClub', rmClub); } catch (x) {}
+    }
+    saveRosters(); elClubInput.blur(); setMode(null);
+  }
   function rmSubmit() {
-    var ms = R[rmClub];
+    var ms = curClub().members;
     if (rmSel) {
       var i = rmFind(rmSel), nm = elRmInput.value.trim().replace(/\s+/g, '').slice(0, 6);
       if (i < 0) { rmSelect(null); return; }
@@ -1898,13 +1959,32 @@
   $('tRoster').addEventListener('click', openRoster);
   $('rmClose').addEventListener('click', closeRoster);
   $('rmClubs').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-rclub]'); if (!b || b.dataset.rclub === rmClub) return;
+    if (e.target.closest('[data-addclub]')) { setMode(rmMode === 'add' ? null : 'add'); if (rmMode) elClubInput.focus(); return; }
+    var b = e.target.closest('[data-rclub]'); if (!b) return;
+    if (b.dataset.rclub === rmClub && !rmMode) return;
     rmClub = b.dataset.rclub; try { localStorage.setItem('fm.rosterClub', rmClub); } catch (x) {}
-    rmSel = null; rmHint(); renderRoster(); renderRmBar();
+    setMode(null);
   });
+  $('rmRename').addEventListener('click', function () { setMode('rename'); elClubInput.focus(); elClubInput.select(); });
+  $('rmClubGo').addEventListener('click', clubSubmit);
+  /* 선수단 해체: 한 번 누르면 길어지며 "한 번 더 누르면 해체", 3초 안에 한 번 더 */
+  elClubDel.addEventListener('click', function () {
+    if (rmMode !== 'rename' || CL.length < 2) return;
+    if (!clubArm) {
+      clubArm = true; elClubDel.classList.add('armed'); elClubDel.textContent = '한 번 더 누르면 해체';
+      clubArmTimer = setTimeout(clubDisarm, 3000); return;
+    }
+    var i = CL.indexOf(curClub()); if (i < 0) return;
+    CL.splice(i, 1); saveRosters();
+    rmClub = CL[Math.max(0, i - 1)].id; try { localStorage.setItem('fm.rosterClub', rmClub); } catch (x) {}
+    if (document.activeElement === elClubInput) elClubInput.blur();
+    setMode(null);
+  });
+  elClubInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clubSubmit(); } });
   /* 이름을 누르면 선택, 같은 이름이나 빈 곳을 누르면 해제, 다른 이름을 누르면 그 선수로 */
   $('rmNames').addEventListener('click', function (e) {
     var b = e.target.closest('[data-rm]');
+    if (rmMode === 'rename' && b) { rmMode = null; $('rmTop').hidden = true; }
     if (!b) { if (rmSel) rmSelect(null); return; }
     rmSelect(rmSel === b.dataset.rm ? null : b.dataset.rm);
   });
@@ -1917,13 +1997,13 @@
       rmArmTimer = setTimeout(rmDisarm, 3000); return;
     }
     rmDisarm();
-    var i = rmFind(rmSel); if (i >= 0) { R[rmClub].splice(i, 1); saveRosters(); }
+    var i = rmFind(rmSel); if (i >= 0) { curClub().members.splice(i, 1); saveRosters(); }
     rmSelect(null);
   });
   /* 입력줄 버튼을 눌러도 키보드가 닫히지 않게 */
-  [$('rmGo'), elRmDel].forEach(function (b) {
-    b.addEventListener('pointerdown', function (e) { if (document.activeElement === elRmInput) e.preventDefault(); });
-    b.addEventListener('mousedown', function (e) { if (document.activeElement === elRmInput) e.preventDefault(); });
+  [[$('rmGo'), elRmInput], [elRmDel, elRmInput], [$('rmClubGo'), elClubInput]].forEach(function (p) {
+    function keep(e) { if (document.activeElement === p[1]) e.preventDefault(); }
+    p[0].addEventListener('pointerdown', keep); p[0].addEventListener('mousedown', keep);
   });
   elRmInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); rmSubmit(); }
@@ -1940,7 +2020,6 @@
   if (window.visualViewport) window.visualViewport.addEventListener('resize', liftRoster);
   elRmInput.addEventListener('focus', function () { setTimeout(liftRoster, 300); });
   elRmInput.addEventListener('blur', function () { $('rmSheet').style.transform = ''; });
-
 
   /* ================= 스코어 기록 ================= */
   /* M = 지금 경기: 킥오프 때 좌우 팀을 고정해 두고, 골은 순서대로 쌓는다 */
