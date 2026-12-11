@@ -375,7 +375,15 @@
     flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--vh) * 1.2);
     padding: calc(var(--vh) * 1.4) calc(var(--vw) * 1); background: rgba(23,29,25,0.9); border: 2px solid var(--line); border-top-width: 10px; border-radius: 18px;
   }
-  .thead { display: flex; align-items: center; gap: calc(var(--vw) * 0.8); min-height: 56px; margin-top: calc(var(--vh) * 1.4); }   /* 색 버튼과 팀 이름 사이 간격 */
+  .tcard { position: relative; }
+  .thead { display: flex; align-items: center; gap: calc(var(--vw) * 0.8); min-height: 56px; }
+  .thead .tcount { margin-left: calc(var(--vw) * 0.2); }
+  .cbtn { flex: none; display: flex; align-items: center; gap: 10px; height: calc(var(--vh) * 6.4); min-height: 56px; padding: 0 calc(var(--vw) * 1.2); border-radius: 12px; background: #1F2A23; border: 2px solid #3A473E; color: #E6EDE8; font-size: max(15px, calc(var(--vh) * 2.4)); }
+  .cbtn i { width: 1.3em; height: 1.3em; border-radius: 50%; border: 2px solid #fff; }
+  .cbtn.on { border-color: #FFD95A; color: #FFD95A; }
+  /* 팔레트: 색 변경 버튼 바로 아래에 떠 있는 상자 (아래 이름 칸을 밀지 않음) */
+  .palette { position: absolute; z-index: 20; right: calc(var(--vw) * 1); top: calc(var(--vh) * 1.4 + max(56px, calc(var(--vh) * 6.4)) + 8px); width: calc(100% - var(--vw) * 2);
+    padding: calc(var(--vh) * 1.2) calc(var(--vw) * 0.8); background: #121714; border: 2px solid #FFD95A; border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.7); }
   .tname { font-size: max(20px, calc(var(--vh) * 3.4)); font-weight: 400; }
   .tcount { font-size: max(15px, calc(var(--vh) * 2.4)); color: var(--dim); }
   .thead .spacer { flex: 1; }
@@ -814,7 +822,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.1';
+  var APP_VERSION = '0.9.2';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
@@ -1606,7 +1614,7 @@
   /* ================= 팀 화면 ================= */
   var elName = $('nameInput'), elGrid = $('teamGrid'), elAddBtns = $('addBtns');
   var selM = null, lastAdd = null;
-  var armDel = null, armDelTimer = null, armOut = null, armOutTimer = null;
+  var armDel = null, armDelTimer = null, armOut = null, armOutTimer = null, palOpen = null;
   function teamsChanged() {
     fixSides(T); saveTeams();
     if (selM && !findMember(selM)) selM = null;
@@ -1634,15 +1642,18 @@
     T.teams.forEach(function (t) {
       var c = COLORS[t.color];
       h += '<section class="tcard" style="border-top-color:' + c.bg + '">';
-      h += '<div class="swatches">';
-      CORDER.forEach(function (k) {
+      h += '<div class="thead"><span class="tname">' + teamName(t) + '</span><span class="tcount">' + t.members.length + '명</span><span class="spacer"></span>' +
+        '<button class="cbtn' + (palOpen === t.id ? ' on' : '') + '" data-pal="' + t.id + '"><i style="background-color:' + c.bg + '"></i>' + (palOpen === t.id ? '닫기' : '색 변경') + '</button></div>';
+      /* 색 변경을 누르면 버튼 바로 아래에 팔레트가 떠서 이름 칸을 밀지 않는다 */
+      if (palOpen === t.id) h += '<div class="palette"><div class="swatches">';
+      if (palOpen === t.id) CORDER.forEach(function (k) {
         var usedBy = T.teams.some(function (o) { return o !== t && o.color === k; });
         var mineC = t.color === k, ck = COLORS[k];
         h += '<button class="sw' + (mineC ? ' sel' : '') + (usedBy ? ' taken' : '') + '" data-team="' + t.id + '" data-color="' + k + '"' + (usedBy ? ' disabled' : '') +
           ' style="background-color:' + (usedBy ? mute(ck.bg) : ck.bg) + ';color:' + (usedBy ? 'rgba(255,255,255,0.7)' : ck.fg) + '" aria-label="' + ck.name + '">' +
           (mineC ? CHECK_ICO : usedBy ? LOCK_ICO : '') + '</button>';
       });
-      h += '</div><div class="thead"><span class="tname">' + teamName(t) + '</span><span class="spacer"></span><span class="tcount">' + t.members.length + '명</span></div>';
+      if (palOpen === t.id) h += '</div></div>';
       h += '<div class="members">';
       if (sel && sel.team !== t) h += '<button class="moveto" data-moveto="' + t.id + '">' + esc(sel.team.members[sel.idx].name) + ' → ' + teamName(t) + '으로 이적</button>';
       if (!t.members.length) h += '<div class="tempty">아직 아무도 없어요</div>';
@@ -1688,8 +1699,12 @@
   elGrid.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var d = b.dataset, f;
+    if (d.pal) {
+      palOpen = palOpen === d.pal ? null : d.pal; renderTeams(); return;
+    }
     if (d.color) {
-      var t = teamById(d.team); if (!t || t.color === d.color) return;
+      var t = teamById(d.team); palOpen = null;
+      if (!t || t.color === d.color) { renderTeams(); return; }
       t.color = d.color; teamsChanged();
     } else if (d.member) {
       selM = selM === d.member ? null : d.member; disarmOut(); renderTeams();
@@ -1720,6 +1735,11 @@
   });
 
   function disarmOut() { clearTimeout(armOutTimer); armOut = null; }
+  /* 팔레트 밖을 누르면 닫는다 */
+  document.addEventListener('pointerdown', function (e) {
+    if (!palOpen || e.target.closest('.palette') || e.target.closest('[data-pal]')) return;
+    palOpen = null; renderTeams();
+  }, true);
   function addTeam() {
     if (T.teams.length >= MAX_TEAMS) return;
     var free = CORDER.filter(function (k) { return !T.teams.some(function (t) { return t.color === k; }); })[0];
