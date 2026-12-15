@@ -228,7 +228,7 @@
 
   /* ---------- 화면 전환 ---------- */
   .view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  body:not([data-view="timer"]) #viewTimer, body:not([data-view="board"]) #viewBoard, body:not([data-view="team"]) #viewTeam { display: none; }
+  body:not([data-view="timer"]) #viewTimer, body:not([data-view="board"]) #viewBoard, body:not([data-view="team"]) #viewTeam, body:not([data-view="score"]) #viewScore { display: none; }
   /* 사운드 미리 듣기: 버튼 하나 → 누르면 아래로 세 소리 목록 (항목을 눌러도 닫히지 않고, 바깥이나 버튼을 다시 누르면 닫힘) */
   .topbar { position: relative; z-index: 20; }   /* 목록이 타이머 화면 위로 보이게 */
   .sndgroup { position: relative; }
@@ -263,7 +263,7 @@
   .tab { background-color: var(--panel); }
   .tab {
     display: flex; align-items: center; gap: 0.5em;
-    min-height: 52px; height: calc(calc(var(--vh) * 6) - 4px); padding: 0 calc(var(--vw) * 2);
+    min-height: 52px; height: calc(calc(var(--vh) * 6) - 4px); padding: 0 calc(var(--vw) * 1.5);   /* 탭 4개가 상단 바에 들어가게 */
     font-size: max(16px, calc(var(--vh) * 2.6)); font-weight: 800; color: #E6EDE8;
     border: 2px solid var(--line); border-radius: 12px;
   }
@@ -627,12 +627,58 @@
     transition: transform 0.06s ease-out, box-shadow 0.06s ease-out, filter 0.06s;
   }
   .goalbtn:active { transform: translateY(4px); filter: brightness(0.9); box-shadow: inset 0 2px 0 rgba(255,255,255,0.18), inset 0 -2px 0 rgba(0,0,0,0.3), 0 1px 0 rgba(0,0,0,0.55), 0 2px 4px rgba(0,0,0,0.4); }
+
+  /* ---------- 스코어보드: 왼쪽 경기별 골 기록(최신 경기 위), 오른쪽 득점·어시 순위 ---------- */
+  #viewScore { padding: calc(var(--vh) * 1.6) calc(var(--vw) * 2.5) 0; }
+  .sb-bar { flex: none; display: flex; align-items: center; gap: calc(var(--vw) * 1.2); }
+  .sb-bar .seg .tool { flex: none; height: calc(var(--vh) * 7); padding: 0 calc(var(--vw) * 2); font-size: max(17px, calc(var(--vh) * 2.8)); }
+  .sb-sum { font-size: max(17px, calc(var(--vh) * 2.8)); color: var(--dim); white-space: nowrap; }
+  .sb-sum b { color: var(--text); font-weight: 700; }
+  .sb-body { flex: 1; min-height: 0; display: flex; gap: calc(var(--vw) * 1.4); padding: calc(var(--vh) * 1.6) 0 calc(var(--vh) * 1.8); }
+  .sb-list { flex: 1.65; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--vh) * 1.4); padding-right: 6px; }
+  .sb-day { flex: none; font-size: max(16px, calc(var(--vh) * 2.6)); color: var(--dim); padding: calc(var(--vh) * 0.6) calc(var(--vw) * 0.3) 0; }
+  .sb-day:first-child { padding-top: 0; }
+  .sb-match { flex: none; background: rgba(23,29,25,0.9); border: 2px solid var(--line); border-radius: 18px; padding: calc(var(--vh) * 1.4) calc(var(--vw) * 1.3); display: flex; flex-direction: column; gap: calc(var(--vh) * 1); }
+  .sb-match.live { border-color: var(--green); }
+  .sb-mhead { display: flex; align-items: center; gap: calc(var(--vw) * 1); }
+  .sb-mno { font-size: max(16px, calc(var(--vh) * 2.6)); color: #E6EDE8; white-space: nowrap; }
+  .sb-mno small { color: var(--dim); font-size: 0.85em; margin-left: 0.5em; }
+  .sb-live { font-size: max(14px, calc(var(--vh) * 2.1)); font-weight: 700; color: #04130A; background: var(--green); border-radius: 999px; padding: 0.2em 0.8em; white-space: nowrap; }
+  .sb-vs { flex: 1; display: flex; align-items: center; justify-content: center; gap: calc(var(--vw) * 1); }
+  .sb-team { min-width: 5.2em; text-align: center; font-size: max(17px, calc(var(--vh) * 2.8)); padding: 0.25em 0.8em; border-radius: 12px; border: 2px solid rgba(255,255,255,0.35); white-space: nowrap; }
+  .sb-num { font-family: 'FMDigits', system-ui, sans-serif; font-weight: 700; font-size: max(30px, calc(var(--vh) * 5.6)); line-height: 1; color: var(--yellow); min-width: 1.2em; text-align: center; }
+  .sb-num.lose { color: #8A968E; }
+  .sb-colon { font-family: 'FMDigits', system-ui, sans-serif; font-size: max(24px, calc(var(--vh) * 4)); color: var(--dim); }
+  .sb-del { flex: none; min-height: 56px; height: calc(var(--vh) * 6); padding: 0 calc(var(--vw) * 1.2); font-size: max(15px, calc(var(--vh) * 2.3)); border-radius: 12px; background-color: #2A1715; border: 2px solid #5A2520; color: #FFB4AE; }
+  .sb-del.armed { background-color: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+  .sb-goals { display: flex; flex-direction: column; gap: calc(var(--vh) * 0.5); }
+  .sb-goal { display: flex; align-items: center; gap: 0.6em; font-size: max(17px, calc(var(--vh) * 2.8)); padding: calc(var(--vh) * 0.4) calc(var(--vw) * 0.4); border-top: 1px solid rgba(255,255,255,0.06); }
+  .sb-goal:first-child { border-top: 0; }
+  .sb-goal .min { flex: none; width: 3.6em; text-align: right; color: var(--yellow); font-variant-numeric: tabular-nums; }
+  .sb-goal .dot { flex: none; width: 0.9em; height: 0.9em; border-radius: 50%; border: 2px solid rgba(255,255,255,0.7); }
+  .sb-goal .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-goal .as { color: var(--dim); font-size: 0.88em; white-space: nowrap; }
+  .sb-goal .og { color: #FFB4AE; }
+  .sb-none { color: #6B7A70; font-size: max(15px, calc(var(--vh) * 2.4)); padding: 0 calc(var(--vw) * 0.4); }
+  .sb-empty { margin: auto; text-align: center; color: var(--dim); font-size: max(18px, calc(var(--vh) * 3)); line-height: 1.6; }
+  .sb-rank { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--vh) * 1.4); }
+  .sb-rbox { flex: 1; min-height: 0; display: flex; flex-direction: column; background: rgba(23,29,25,0.9); border: 2px solid var(--line); border-radius: 18px; padding: calc(var(--vh) * 1.4) calc(var(--vw) * 1.3); }
+  .sb-rtitle { flex: none; font-size: max(18px, calc(var(--vh) * 3)); color: #E6EDE8; padding-bottom: calc(var(--vh) * 0.8); border-bottom: 2px solid var(--line); }
+  .sb-rlist { flex: 1; min-height: 0; overflow-y: auto; }
+  .sb-row { display: flex; align-items: center; gap: 0.7em; font-size: max(17px, calc(var(--vh) * 2.8)); padding: calc(var(--vh) * 0.7) calc(var(--vw) * 0.3); border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .sb-row .rk { flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8em; color: var(--dim); background: rgba(255,255,255,0.06); }
+  .sb-row.r1 .rk { background: #F2BF22; color: #10204F; font-weight: 700; }
+  .sb-row.r2 .rk { background: #C9D1CC; color: #1A1F1C; font-weight: 700; }
+  .sb-row.r3 .rk { background: #C57A3D; color: #FFFFFF; font-weight: 700; }
+  .sb-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-row .ct { flex: none; color: var(--yellow); font-weight: 700; }
+  .sb-row .ct small { color: var(--dim); font-weight: 400; font-size: 0.8em; margin-left: 0.15em; }
   .scol.a { view-transition-name: score-a; } .scol.b { view-transition-name: score-b; }
   .matchup { view-transition-name: matchup; }
 
   /* ---------- 전환 효과 ---------- */
   .topbar { view-transition-name: topbar; }
-  #viewTimer, #viewBoard, #viewTeam { view-transition-name: content; }
+  #viewTimer, #viewBoard, #viewTeam, #viewScore { view-transition-name: content; }
   #viewTimer .time { view-transition-name: clock; }
   #viewTimer .settings { view-transition-name: settings; }
   #viewTimer .controls { view-transition-name: controls; }
@@ -667,6 +713,7 @@
       <button class="tab sel" data-view="timer"><svg class="tico" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg>타이머</button>
       <button class="tab" data-view="board"><svg class="tico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 9.5h3.5v5H3M21 9.5h-3.5v5H21"/><circle cx="12" cy="12" r="2.2"/></svg>전술판</button>
       <button class="tab" data-view="team"><svg class="tico" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c0-3.4 2.7-5.7 6-5.7s6 2.3 6 5.7"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M15.8 13.9c2.9 0 5.2 2 5.2 5"/></svg>팀 구성</button>
+      <button class="tab" data-view="score"><svg class="tico" viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a3 3 0 0 0 3 4M17 5.5h2.5a3 3 0 0 1-3 4M12 13v3.5M8.5 20h7M9.5 20l.5-3.5h4l.5 3.5"/></svg>스코어보드</button>
     </nav>
     <div class="spacer"></div>
     <div class="mini">
@@ -793,6 +840,25 @@
     </div>
   </div>
 
+  <div class="view" id="viewScore">
+    <div class="sb-bar">
+      <div class="seg" id="sbRange">
+        <button class="tool" data-range="today">오늘</button>
+        <button class="tool" data-range="week">최근 7일</button>
+        <button class="tool" data-range="all">전체</button>
+      </div>
+      <span class="spacer"></span>
+      <span class="sb-sum" id="sbSum"></span>
+    </div>
+    <div class="sb-body">
+      <div class="sb-list" id="sbList"></div>
+      <div class="sb-rank">
+        <div class="sb-rbox"><div class="sb-rtitle">득점 순위</div><div class="sb-rlist" id="sbGoals"></div></div>
+        <div class="sb-rbox"><div class="sb-rtitle">어시스트 순위</div><div class="sb-rlist" id="sbAssists"></div></div>
+      </div>
+    </div>
+  </div>
+
   <div class="sheet-dim" id="goalSheet" hidden>
     <div class="sheet" id="sheet">
       <div class="sh-head"><span class="sh-title" id="shTitle">골!</span><span class="sh-time" id="shTime"></span></div>
@@ -846,7 +912,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.9.9';
+  var APP_VERSION = '0.10.0';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
@@ -2064,6 +2130,7 @@
 
   var lastCount = { a: -1, b: -1 };
   function renderScore() {
+    if (view === 'score') renderScoreboard();
     document.body.classList.toggle('scoring', !!M);
     if (!M) {
       lastCount = { a: -1, b: -1 };
@@ -2087,6 +2154,143 @@
       $(side === 'a' ? 'glogA' : 'glogB').innerHTML = h;
     });
   }
+
+  /* ---------- 스코어보드 화면 ---------- */
+  /* 끝난 경기(fm.history.v1) + 지금 경기(M)를 날짜별로 보여 주고, 고른 기간의 득점·어시 순위를 센다 */
+  var SBKEY = 'fm.scoreRange', sbRange = 'all';
+  try { var sr = localStorage.getItem(SBKEY); if (sr === 'today' || sr === 'week' || sr === 'all') sbRange = sr; } catch (e) {}
+  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  function loadHistory() {
+    try {
+      var h = JSON.parse(localStorage.getItem(HKEY));
+      if (Array.isArray(h)) return h.filter(function (m) { return m && m.a && m.b && Array.isArray(m.goals) && typeof m.at === 'number'; });
+    } catch (e) {}
+    return [];
+  }
+  function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dayStart(ts) { var d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function dayLabel(ts) {
+    var d = new Date(ts), today = dayStart(Date.now()), ds = dayStart(ts);
+    var base = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAYS[d.getDay()] + ')';
+    if (ds === today) return '오늘 · ' + base;
+    if (ds === today - 86400000) return '어제 · ' + base;
+    return (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '년 ' : '') + base;
+  }
+  function hhmm(ts) { var d = new Date(ts), m = d.getMinutes(); return d.getHours() + ':' + (m < 10 ? '0' : '') + m; }
+  function sbColor(c) { return COLORS[c] ? c : 'red'; }
+  function sbMatches() {
+    var list = loadHistory().map(function (m, i) { return { m: m, idx: i }; });
+    if (M) {
+      var a = mTeam('a'), b = mTeam('b');
+      list.push({ m: { at: M.at, a: { id: M.a.id, color: a.color }, b: { id: M.b.id, color: b.color }, goals: M.goals }, live: true });
+    }
+    var from = sbRange === 'today' ? dayStart(Date.now()) : sbRange === 'week' ? dayStart(Date.now()) - 6 * 86400000 : -Infinity;
+    return list.filter(function (x) { return x.m.at >= from; });
+  }
+  var sbArmed = null, sbArmTimer = null;
+  function sbDisarm() { clearTimeout(sbArmTimer); sbArmed = null; }
+  function renderScoreboard() {
+    var list = sbMatches();
+    var btns = $('sbRange').querySelectorAll('[data-range]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('sel', btns[i].dataset.range === sbRange);
+    /* 같은 날 안에서 1경기, 2경기 … (킥오프 순서) */
+    var no = {}, cnt = {};
+    list.slice().sort(function (x, y) { return x.m.at - y.m.at; }).forEach(function (x) {
+      var k = dayKey(x.m.at); cnt[k] = (cnt[k] || 0) + 1; no[x.live ? 'live' : x.idx] = cnt[k];
+    });
+    list.sort(function (x, y) { return y.m.at - x.m.at; });   /* 최신 경기가 위 */
+
+    var goals = 0, h = '', lastDay = null, sc = {}, as = {};
+    list.forEach(function (x) {
+      var m = x.m, ca = COLORS[sbColor(m.a.color)], cb = COLORS[sbColor(m.b.color)];
+      var gs = m.goals.slice().sort(function (p, q) { return (p.t || 0) - (q.t || 0); });
+      var na = 0, nb = 0;
+      gs.forEach(function (g) {
+        if (g.team === m.a.id) na++; else if (g.team === m.b.id) nb++;
+        if (!g.og && g.s && g.s.name) sc[g.s.name] = (sc[g.s.name] || 0) + 1;
+        if (!g.og && g.as && g.as.name) as[g.as.name] = (as[g.as.name] || 0) + 1;
+      });
+      goals += gs.length;
+      var k = dayKey(m.at);
+      if (k !== lastDay) { h += '<div class="sb-day">' + dayLabel(m.at) + '</div>'; lastDay = k; }
+      var key = x.live ? 'live' : String(x.idx);
+      h += '<div class="sb-match' + (x.live ? ' live' : '') + '">' +
+        '<div class="sb-mhead"><span class="sb-mno">' + no[x.live ? 'live' : x.idx] + '경기<small>' + hhmm(m.at) + ' 킥오프' +
+          (m.played ? ' · ' + Math.max(1, Math.round(m.played / 60000)) + '분' : '') + '</small></span>' +
+          (x.live ? '<span class="sb-live">진행 중</span>' : '') +
+          '<div class="sb-vs">' +
+            '<span class="sb-team" style="background-color:' + ca.bg + ';color:' + ca.fg + '">' + ca.name + '</span>' +
+            '<span class="sb-num' + (na < nb ? ' lose' : '') + '">' + na + '</span><span class="sb-colon">:</span>' +
+            '<span class="sb-num' + (nb < na ? ' lose' : '') + '">' + nb + '</span>' +
+            '<span class="sb-team" style="background-color:' + cb.bg + ';color:' + cb.fg + '">' + cb.name + '</span>' +
+          '</div>' +
+          (x.live ? '' : '<button class="sb-del' + (sbArmed === key ? ' armed' : '') + '" data-del="' + key + '">' + (sbArmed === key ? '한 번 더 누르면 삭제' : '삭제') + '</button>') +
+        '</div>';
+      if (gs.length) {
+        h += '<div class="sb-goals">';
+        gs.forEach(function (g) {
+          var c = COLORS[sbColor(g.team === m.a.id ? m.a.color : m.b.color)];
+          h += '<div class="sb-goal"><span class="min">' + clockMark(g.t || 0) + '</span><span class="dot" style="background-color:' + c.bg + '"></span>' +
+            (g.og ? '<span class="who og">자책골</span><span class="as">(' + c.name + ' 팀 득점)</span>'
+                  : '<span class="who">' + esc(g.s && g.s.name ? g.s.name : c.name + ' 팀 득점') + '</span>' + (g.as && g.as.name ? '<span class="as">어시 ' + esc(g.as.name) + '</span>' : '')) +
+            '</div>';
+        });
+        h += '</div>';
+      } else h += '<div class="sb-none">골 없음</div>';
+      h += '</div>';
+    });
+    if (!list.length) {
+      h = '<div class="sb-empty">' + (sbRange === 'all'
+        ? '아직 기록된 경기가 없어요.<br>타이머에서 스코어 기록을 켜고 킥오프하면<br>골 기록이 여기에 쌓여요.'
+        : (sbRange === 'today' ? '오늘' : '최근 7일') + ' 기록된 경기가 없어요.') + '</div>';
+    }
+    $('sbList').innerHTML = h;
+    $('sbSum').innerHTML = '경기 <b>' + list.length + '</b> · 골 <b>' + goals + '</b>';
+    $('sbGoals').innerHTML = rankHtml(sc, '골');
+    $('sbAssists').innerHTML = rankHtml(as, '어시');
+  }
+  /* 같은 수면 같은 순위 (1, 1, 3 …), 이름은 가나다순 */
+  function rankHtml(map, unit) {
+    var arr = Object.keys(map).map(function (n) { return { n: n, c: map[n] }; });
+    if (!arr.length) return '<div class="sb-none" style="padding-top:12px">아직 없어요</div>';
+    arr.sort(function (x, y) { return y.c - x.c || x.n.localeCompare(y.n, 'ko'); });
+    var h = '', rk = 0;
+    arr.forEach(function (x, i) {
+      if (i === 0 || x.c !== arr[i - 1].c) rk = i + 1;
+      h += '<div class="sb-row' + (rk <= 3 ? ' r' + rk : '') + '"><span class="rk">' + rk + '</span><span class="nm">' + esc(x.n) + '</span><span class="ct">' + x.c + '<small>' + unit + '</small></span></div>';
+    });
+    return h;
+  }
+  $('sbRange').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-range]'); if (!b) return;
+    sbRange = b.dataset.range; sbDisarm();
+    try { localStorage.setItem(SBKEY, sbRange); } catch (x) {}
+    renderScoreboard(); $('sbList').scrollTop = 0;
+  });
+  /* 삭제: 한 번 누르면 빨갛게, 3초 안에 한 번 더 누르면 지우고 10초 동안 되돌리기 */
+  $('sbList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    var key = b.dataset.del;
+    if (sbArmed !== key) {
+      sbDisarm(); sbArmed = key; renderScoreboard();
+      sbArmTimer = setTimeout(function () { sbArmed = null; if (view === 'score') renderScoreboard(); }, 3000);
+      return;
+    }
+    sbDisarm();
+    var idx = +key, h;
+    try { h = JSON.parse(localStorage.getItem(HKEY)); } catch (x) {}
+    if (!Array.isArray(h) || !h[idx]) { renderScoreboard(); return; }
+    var removed = h.splice(idx, 1)[0];
+    try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch (x) {}
+    renderScoreboard();
+    showToast('경기 기록을 지웠어요', null, 10000, function () {
+      var h2; try { h2 = JSON.parse(localStorage.getItem(HKEY)); } catch (x) {}
+      if (!Array.isArray(h2)) h2 = [];
+      h2.splice(Math.min(idx, h2.length), 0, removed);
+      try { localStorage.setItem(HKEY, JSON.stringify(h2)); } catch (x) {}
+      if (view === 'score') renderScoreboard();
+    });
+  });
 
   /* ---------- 골 기록 창 ---------- */
   var elSheet = $('goalSheet'), sh = null;
@@ -2202,7 +2406,7 @@
     var t = document.startViewTransition(fn);
     t.finished.then(function () { if (root.dataset.vt === kind) delete root.dataset.vt; }, function () {});
   }
-  var ORDER = ['timer', 'board', 'team'];
+  var ORDER = ['timer', 'board', 'team', 'score'];
   function switchView(v) {
     if (v === view || ORDER.indexOf(v) < 0) return;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -2216,11 +2420,12 @@
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('sel', tabs[i].dataset.view === v);
     try { localStorage.setItem('fm.view', v); } catch (e) {}
     if (v === 'board') layoutBoard();
+    if (v === 'score') renderScoreboard(); else sbDisarm();
   }
   $('tabs').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (b) switchView(b.dataset.view);
   });
-  try { var sv = localStorage.getItem('fm.view'); if (sv === 'board' || sv === 'team') setView(sv); } catch (e) {}
+  try { var sv = localStorage.getItem('fm.view'); if (sv === 'board' || sv === 'team' || sv === 'score') setView(sv); } catch (e) {}
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
