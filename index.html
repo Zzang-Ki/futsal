@@ -263,7 +263,7 @@
   .tab { background-color: var(--panel); }
   .tab {
     display: flex; align-items: center; gap: 0.5em;
-    min-height: 52px; height: calc(calc(var(--vh) * 6) - 4px); padding: 0 calc(var(--vw) * 1.5);   /* 탭 4개가 상단 바에 들어가게 */
+    min-height: 52px; height: calc(calc(var(--vh) * 6) - 4px); padding: 0 calc(var(--vw) * 1.2);   /* 탭 4개가 상단 바에 들어가게 */
     font-size: max(16px, calc(var(--vh) * 2.6)); font-weight: 800; color: #E6EDE8;
     border: 2px solid var(--line); border-radius: 12px;
   }
@@ -277,6 +277,8 @@
   .mini-reset { background-color: var(--red-dark); border-color: #A3231B; color: #fff; }
   .mini-reset.armed { background-color: var(--red); border-color: var(--red); }
   body[data-status="idle"] .mini-reset, body[data-status="ended"] .mini-reset { display: none; }
+  /* 경기 중 다른 화면: 상단 바에 경기 종료 버튼까지 들어가도록 버전 표시는 숨긴다 (타이머 화면에서는 그대로) */
+  body[data-status="running"]:not([data-view="timer"]) .version, body[data-status="paused"]:not([data-view="timer"]) .version { display: none; }
   body[data-status="idle"] #miniMain, body[data-status="paused"] #miniMain { background-color: var(--green); border-color: var(--green); color: #04130A; }
   body[data-status="running"] #miniMain { background: var(--sky); border-color: var(--sky); color: #02202E; }
   body.warn .mini-time { color: var(--yellow); }
@@ -912,7 +914,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.10.0';
+  var APP_VERSION = '0.10.1';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
