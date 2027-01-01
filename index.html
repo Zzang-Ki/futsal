@@ -567,6 +567,8 @@
     font-size: max(15px, calc(var(--vh) * 2.3)); line-height: 1.2; white-space: nowrap; color: #fff; border-radius: 999px; background: rgba(0,0,0,0.66); border: 1px solid rgba(255,255,255,0.22);
   }
   .gl:active { background: rgba(60,70,64,0.9); }
+  .glog.few { gap: calc(var(--vh) * 0.8); }
+  .glog.few .gl { height: calc(var(--vh) * 6); font-size: max(16px, calc(var(--vh) * 2.5)); }   /* 세 골까지는 누르기 쉽게 크게, 그 뒤로는 다섯 골까지 들어가게 */
   .gl .gt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .gl .gmin { flex: none; color: var(--yellow); }
   .gl .gas { color: #B9C7BE; font-size: 0.9em; }
@@ -910,7 +912,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.13.0';
+  var APP_VERSION = '0.13.1';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
@@ -2265,7 +2267,8 @@
         h += '<button class="gl" data-gi="' + M.goals.indexOf(g) + '" data-side="' + side + '"><span class="gt">⚽ ' + (g.og ? '자책골' : esc(g.s ? g.s.name : '득점')) + (g.as ? ' <span class="gas">(어시 ' + esc(g.as.name) + ')</span>' : '') +
           '</span><span class="gmin">' + clockMark(g.t) + '</span>' + PEN_ICO + '</button>';
       });
-      $(side === 'a' ? 'glogA' : 'glogB').innerHTML = h;
+      var log = $(side === 'a' ? 'glogA' : 'glogB');
+      log.innerHTML = h; log.classList.toggle('few', show.length <= 3);
     });
   }
 
