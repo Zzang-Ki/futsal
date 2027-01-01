@@ -914,7 +914,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.10.1';
+  var APP_VERSION = '0.11.0';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
@@ -1235,6 +1235,55 @@
     });
     nodes.forEach(function (n) { n.start(t); n.stop(end + 0.02); track(n); });
   }
+
+  /* ---------- 버튼음: 전광판 LED "삑" (파일 없이 직접 만든 소리) ----------
+     음 하나 = [높이 Hz, 길이 초, 사라지는 빠르기, 시작 시각, 크기] */
+  var BTN_SND = {
+    tap:  { g: 0.275, n: [[1760, 0.07, 0.022, 0, 1]] },                      /* 기본 버튼 */
+    pick: { g: 0.262, n: [[2093, 0.055, 0.016, 0, 1]] },                     /* 탭·선택 */
+    back: { g: 0.247, n: [[1175, 0.08, 0.026, 0, 1]] },                      /* 취소·닫기·되돌리기 */
+    warn: { g: 0.229, n: [[1397, 0.07, 0.04, 0, 1], [1397, 0.07, 0.04, 0.1, 1], [1397, 0.1, 0.045, 0.2, 1]] },   /* 종료·초기화·삭제 */
+    goal: { g: 0.223, n: [[1568, 0.09, 0.035, 0, 0.8], [1976, 0.09, 0.035, 0.085, 0.85], [2349, 0.32, 0.11, 0.17, 1]] }   /* 골 기록 */
+  };
+  var btnBuf = {};
+  function makeBtnSound(c, kind) {
+    if (btnBuf[kind]) return btnBuf[kind];
+    var R = c.sampleRate, def = BTN_SND[kind], len = 0;
+    def.n.forEach(function (p) { len = Math.max(len, Math.ceil((p[3] + p[1]) * R) + 1); });
+    var buf = c.createBuffer(1, len, R), d = buf.getChannelData(0);
+    def.n.forEach(function (p) {
+      var n = Math.floor(p[1] * R), at = Math.floor(p[3] * R), x = new Float32Array(n), top = 0, fade = Math.round(R * 0.0045), i, t, w;
+      for (i = 0; i < n; i++) {
+        t = i / R; w = 2 * Math.PI * p[0] * t;
+        x[i] = (Math.sin(w) + 0.22 * Math.sin(3 * w) + 0.08 * Math.sin(5 * w)) *   /* 기본음 + 홀수 배음: 전자음 느낌 */
+          Math.min(t / 0.0015, 1) * Math.exp(-Math.max(t - 0.0015, 0) / p[2]) * Math.min((n - 1 - i) / fade, 1);
+        top = Math.max(top, Math.abs(x[i]));
+      }
+      for (i = 0; i < n; i++) d[at + i] += x[i] / top * p[4] * def.g;
+    });
+    return (btnBuf[kind] = buf);
+  }
+  function playBtn(kind) {
+    var c = unlockAudio(); if (!c) return;
+    var s = c.createBufferSource(); s.buffer = makeBtnSound(c, kind);
+    s.connect(c.destination); s.start();   /* 안내 음성과 따로 놀도록 track()에 넣지 않는다 */
+  }
+  /* 어떤 버튼에 어떤 소리를 낼지. null이면 소리 없음 */
+  function btnKind(b) {
+    if (b.id === 'main' || b.id === 'miniMain') return S.status === 'idle' || S.status === 'paused' ? null : 'tap';   /* 킥오프·재개는 휘슬 */
+    if (b.classList.contains('snditem')) return null;      /* 미리 듣기는 그 소리만 */
+    if (b.id === 'shOk') return 'goal';
+    if (b.matches('#shCancel, #rlCancel, #rmClose, #undo, #toastUndo')) return 'back';
+    if (b.matches('#miniReset, .btn-reset, .reset, .del, .tdel, .outbox, .sb-del')) return 'warn';
+    if (b.matches('.tab, .chip, .mchip, .pchip, .rm-club, .rl-item, .stoggle, .cbtn, .sw, [data-min], [data-warn], [data-size], [data-pen], [data-range]')) return 'pick';
+    return 'tap';
+  }
+  /* 화면이 바뀌기 전에 먼저 듣는다(capture). 코드가 대신 누른 클릭은 세지 않아 두 번 울리지 않는다 */
+  document.addEventListener('click', function (e) {
+    if (!e.isTrusted || !e.target.closest) return;
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    var k = btnKind(b); if (k) playBtn(k);
+  }, true);
 
   /* ---------- 화면 꺼짐 방지 ---------- */
   var wl = null;
