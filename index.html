@@ -169,6 +169,7 @@
   .btn-reset.armed { background: var(--red); border-color: var(--red); color: #fff; }
   body[data-status="idle"] .btn-reset, body[data-status="ended"] .btn-reset { display: none; }
   body[data-status="running"] .btn-main { background: var(--sky); color: #02202E; }
+  body[data-status="ended"] .btn-main.armed { background: var(--red); color: #fff; }
 
   /* ---------- 입체 버튼 (모든 버튼 공통) ---------- */
   .btn, .topbtn, .tab, .opt, .tool, .chip, .addto, .mchip, .mdel, .tdel, .sw, .rl-item {
@@ -263,7 +264,8 @@
   body[data-status="idle"] .mini-reset, body[data-status="ended"] .mini-reset { display: none; }
   /* 경기 중 다른 화면: 상단 바에 경기 종료 버튼까지 들어가도록 버전 표시는 숨긴다 (타이머 화면에서는 그대로) */
   body[data-status="running"]:not([data-view="timer"]) .version, body[data-status="paused"]:not([data-view="timer"]) .version { display: none; }
-  body[data-status="idle"] #miniMain, body[data-status="paused"] #miniMain { background-color: var(--green); border-color: var(--green); color: #04130A; }
+  body[data-status="ended"] #miniMain.armed { background-color: var(--red); border-color: var(--red); color: #fff; }
+  body[data-status="idle"] #miniMain, body[data-status="paused"] #miniMain, body[data-status="ended"] #miniMain:not(.armed) { background-color: var(--green); border-color: var(--green); color: #04130A; }
   body[data-status="running"] #miniMain { background: var(--sky); border-color: var(--sky); color: #02202E; }
   body.warn .mini-time { color: var(--yellow); }
   body.flash .mini-time { animation: flashYText 0.5s steps(1) 8; }
@@ -304,7 +306,7 @@
   .pick-label { flex: none; white-space: nowrap; font-size: max(16px, calc(var(--vh) * 2.6)); line-height: 1; font-weight: 700; color: #A9B8AE; margin: 0 calc(var(--vw) * 0.6); }
   .chip {
     flex: 0 1 4.6em; min-width: 0; min-height: 56px; height: calc(var(--vh) * 6.4); padding: 0 calc(var(--vw) * 0.5); border-radius: 12px; white-space: nowrap; overflow: hidden;
-    font-size: max(15px, calc(var(--vh) * 2.4)); font-weight: 400; border: 3px solid rgba(0,0,0,0.35); opacity: 0.45;
+    font-size: max(15px, calc(var(--vh) * 2.4)); font-weight: 400; border: 3px solid rgba(255,255,255,0.42);   /* 고를 수 있는 팀: 제 색 그대로 또렷하게 (잠긴 팀만 어둡다) */
   }
   .chip.sel { opacity: 1; font-weight: 700; border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.25), 0 4px 0 rgba(0,0,0,0.55); }
   .chip .sw-ico { height: 58%; width: auto; max-width: 60%; }
@@ -492,6 +494,8 @@
   /* 팀이 많으면 버튼이 같이 줄어들어 화면 안에 가운데로 들어오게 한다 */
   .matchup .side-pick { flex: 0 1 auto; min-width: 0; }
   .matchup .chip { flex: 0 1 6.2em; width: 6.2em; min-width: 0; }
+  .matchup .chip.sel { gap: 0.35em; }
+  .matchup .chip.sel .sw-ico { height: 1.15em; max-width: none; stroke-width: 3.4; }
   /* 꺼짐: 좌우 팀 선택은 없애고 스위치만 가운데에 남긴다 */
   body:not(.score-on) #mpL, body:not(.score-on) #mpR { display: none; }
   /* 가운데(VS 자리): 검정 박스 안에 '스코어 기록' + 스위치 (ON/OFF 글자는 스위치 안) */
@@ -532,35 +536,41 @@
   /* --clock: 경기 중 시계 글자 크기. 숫자 모양 높이가 글자 크기와 거의 같아서(0.995배) 위·아래 끝을 맞춘다 */
   body { --clock: min(calc(var(--vw) * 16.5), calc(var(--vh) * 46)); }
   /* 골 기록 버튼 = 시계 숫자와 같은 높이, 점수판은 그 위에 따로 */
-  .scol { position: relative; flex: none; display: none; width: calc(var(--vw) * 17); height: calc(var(--clock) * 0.995); }
+  /* 양옆 기둥: 위는 점수, 아래는 골 기록 버튼. 시계와 가운데를 맞추고 위아래로 똑같이 늘어난다 */
+  .time-row { position: relative; }
+  .scol { flex: none; display: none; width: calc(var(--vw) * 17); height: calc(var(--vh) * 70); flex-direction: column; gap: calc(var(--vh) * 2); }
   body.scoring:not([data-status="idle"]) .scol { display: flex; }
   .score {
-    position: absolute; left: 0; right: 0; bottom: calc(100% + calc(var(--vh) * 1.8)); height: calc(var(--vh) * 17);
+    flex: none; height: calc(var(--vh) * 36);
     border-radius: 20px; border: 5px solid #fff; background-color: #050505; color: #fff;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--vh) * 1.2);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--vh) * 2.2);
   }
-  .score .sname { font-size: max(17px, calc(var(--vh) * 3)); font-weight: 700; line-height: 1; }
-  .score .snum { font-family: 'FMDigits', system-ui, sans-serif; font-weight: 700; font-size: min(calc(var(--vw) * 6.5), calc(var(--vh) * 10)); line-height: 1; color: var(--yellow); text-shadow: 0 0 0.08em rgba(255,214,10,0.55); }
+  .score .sname { font-size: max(19px, calc(var(--vh) * 3.6)); font-weight: 700; line-height: 1; }
+  .score .snum { position: relative; font-family: 'FMDigits', system-ui, sans-serif; font-weight: 700; font-size: calc(var(--vh) * 23); line-height: 1; color: var(--yellow); text-shadow: 0 0 0.05em rgba(255,214,10,0.5); }
+  .score .snum.one { left: -0.26em; }   /* 전광판 숫자 1은 칸 오른쪽에 붙어 있어서 가운데로 당긴다 */
+  .score .snum.two { font-size: calc(var(--vh) * 15.5); }
   .goalbtn {
     flex: 1; min-height: 56px; border-radius: 22px; border: 4px solid rgba(255,255,255,0.92);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--vh) * 1.4);
     font-size: max(24px, calc(var(--vh) * 4.8)); font-weight: 700; line-height: 1;
   }
   .goalbtn .gb-plus { font-size: 1.6em; line-height: 0.8; }
-  /* 점수판 아래 득점 기록 */
-  .scol .glog { position: absolute; left: -1vw; right: -1vw; top: calc(100% + calc(var(--vh) * 1.4)); margin: 0; gap: calc(var(--vh) * 0.5); }   /* 5줄이 하단 버튼 위에 들어가게 촘촘히 */
-  .scol .glog div { font-size: max(14px, calc(var(--vh) * 2.2)); padding: calc(var(--vh) * 0.35) calc(var(--vw) * 0.9); }
   .score.bump .snum { animation: bump 0.6s ease-out; }
-  @keyframes bump { 0% { transform: scale(1); } 30% { transform: scale(1.35); } 100% { transform: scale(1); } }
-  /* 점수판 아래 득점 기록 */
-  .glog { margin: 0 -1vw; display: flex; flex-direction: column; align-items: center; gap: calc(var(--vh) * 0.8); }
-  .glog div {
-    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-size: max(15px, calc(var(--vh) * 2.4)); line-height: 1.25; padding: calc(var(--vh) * 0.5) calc(var(--vw) * 1); border-radius: 999px; background: rgba(0,0,0,0.62);
+  @keyframes bump { 0% { transform: scale(1); } 30% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  /* 시계 아래 득점 기록: 왼쪽 팀 · 오른쪽 팀, 누르면 수정·삭제 */
+  .glogs { position: absolute; left: calc(var(--vw) * 18); right: calc(var(--vw) * 18); top: calc(50% + calc(var(--clock) * 0.5) + calc(var(--vh) * 1.2)); display: none; gap: calc(var(--vw) * 1); }
+  body.scoring:not([data-status="idle"]) .glogs { display: flex; }
+  .glog { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--vh) * 0.4); }
+  .glog.b { align-items: flex-end; }
+  .gl {
+    max-width: 100%; height: calc(var(--vh) * 4); padding: 0 calc(var(--vw) * 0.9); display: flex; align-items: center; gap: 0.5em;
+    font-size: max(15px, calc(var(--vh) * 2.3)); line-height: 1.2; white-space: nowrap; color: #fff; border-radius: 999px; background: rgba(0,0,0,0.66); border: 1px solid rgba(255,255,255,0.22);
   }
-  .glog .gmin { color: var(--yellow); margin-left: 0.4em; }
-  .glog .gas { color: var(--dim); font-size: 0.9em; }
-  .glog .more { color: var(--dim); }
+  .gl:active { background: rgba(60,70,64,0.9); }
+  .gl .gt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .gl .gmin { flex: none; color: var(--yellow); }
+  .gl .gas { color: #B9C7BE; font-size: 0.9em; }
+  .pen { flex: none; width: 0.95em; height: 0.95em; fill: none; stroke: #9DB0A3; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .tab, .version, .mini-btn { flex: none; white-space: nowrap; }
 
   /* 골 기록 창 */
@@ -589,6 +599,8 @@
   .sh-foot .spacer { flex: 1; }
   .sh-foot .sh-ok { min-width: calc(var(--vw) * 14); background-color: var(--green); border-color: var(--green); color: #04130A; font-weight: 700; }
   .sh-foot .sh-ok:disabled { opacity: 0.35; }
+  .sh-foot .del { background-color: var(--red-dark); border-color: #A3231B; color: #fff; }
+  .sh-foot .del.armed { background-color: var(--red); border-color: var(--red); font-weight: 700; }
 
   /* 골 기록 직후 알림 + 되돌리기 */
   .toast {
@@ -600,6 +612,9 @@
   .toast[hidden] { display: none; }
   body:not([data-view="timer"]) .toast.goal { display: none; }   /* 골 토스트는 타이머 화면에서만 */
   body[data-view="team"] .toast { bottom: calc(var(--vh) * 9.8 + 14px); }   /* 팀 구성: 하단 버튼 줄 바로 위 */
+  body[data-view="timer"]:not([data-status="idle"]) .toast { bottom: auto; top: calc(var(--vh) * 15); }   /* 경기 중: 시계 위 빈 곳 */
+  body[data-view="timer"][data-status="idle"] .toast { bottom: calc(var(--vh) * 35.4); }   /* 킥오프 전: 시계와 설정 사이, 버튼을 가리지 않게 */
+  #rosterSheet:not([hidden]) ~ .toast { z-index: 2100; bottom: calc(var(--vh) * 24); }   /* 선수단 관리 창 위에서도 되돌리기를 누를 수 있게 */
   .toast .tool { flex: none; height: calc(var(--vh) * 6.4); padding: 0 calc(var(--vw) * 1.6); }
 
   /* 점수판은 누르는 곳이 아니라 평평한 판, 골 기록 버튼만 입체 */
@@ -621,7 +636,7 @@
   .sb-sum { font-size: max(17px, calc(var(--vh) * 2.8)); color: var(--dim); white-space: nowrap; }
   .sb-sum b { color: var(--text); font-weight: 700; }
   .sb-body { flex: 1; min-height: 0; display: flex; gap: calc(var(--vw) * 1.4); padding: calc(var(--vh) * 1.6) 0 calc(var(--vh) * 1.8); }
-  .sb-list { flex: 1.65; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--vh) * 1.4); padding-right: 6px; }
+  .sb-list { flex: 1.65; min-width: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; gap: calc(var(--vh) * 1.4); padding-right: 6px; }
   .sb-day { flex: none; font-size: max(16px, calc(var(--vh) * 2.6)); color: var(--dim); padding: calc(var(--vh) * 0.6) calc(var(--vw) * 0.3) 0; }
   .sb-day:first-child { padding-top: 0; }
   .sb-match { flex: none; background: rgba(23,29,25,0.9); border: 2px solid var(--line); border-radius: 18px; padding: calc(var(--vh) * 1.4) calc(var(--vw) * 1.3); display: flex; flex-direction: column; gap: calc(var(--vh) * 1); }
@@ -637,8 +652,13 @@
   .sb-colon { font-family: 'FMDigits', system-ui, sans-serif; font-size: max(24px, calc(var(--vh) * 4)); color: var(--dim); }
   .sb-del { flex: none; min-height: 56px; height: calc(var(--vh) * 6); padding: 0 calc(var(--vw) * 1.2); font-size: max(15px, calc(var(--vh) * 2.3)); border-radius: 12px; background-color: #2A1715; border: 2px solid #5A2520; color: #FFB4AE; }
   .sb-del.armed { background-color: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
+  /* 삭제 확인 중: 긴 글자가 카드 안에 다 들어오게 시각은 잠깐 숨긴다 */
+  .sb-mhead.arm .sb-mno small { display: none; }
+  .sb-mhead.arm .sb-team { min-width: 0; }
   .sb-goals { display: flex; flex-direction: column; gap: calc(var(--vh) * 0.5); }
-  .sb-goal { display: flex; align-items: center; gap: 0.6em; font-size: max(17px, calc(var(--vh) * 2.8)); padding: calc(var(--vh) * 0.4) calc(var(--vw) * 0.4); border-top: 1px solid rgba(255,255,255,0.06); }
+  .sb-goal { display: flex; align-items: center; gap: 0.6em; width: 100%; text-align: left; background: none; color: inherit; font-size: max(17px, calc(var(--vh) * 2.8)); min-height: calc(var(--vh) * 5); padding: calc(var(--vh) * 0.5) calc(var(--vw) * 0.4); border-top: 1px solid rgba(255,255,255,0.06); }
+  .sb-goal:active { background: rgba(255,255,255,0.08); }
+  .sb-goal .pen { margin-left: auto; }
   .sb-goal:first-child { border-top: 0; }
   .sb-goal .min { flex: none; width: 3.6em; text-align: right; color: var(--yellow); font-variant-numeric: tabular-nums; }
   .sb-goal .dot { flex: none; width: 0.9em; height: 0.9em; border-radius: 50%; border: 2px solid rgba(255,255,255,0.7); }
@@ -717,11 +737,12 @@
       <div class="side-pick right" id="mpR"></div>
     </div>
     <div class="time-row">
-      <div class="scol a"><div class="score" id="scA"></div><button class="goalbtn" id="gbA"><span class="gb-plus">+</span>골 기록</button><div class="glog" id="glogA"></div></div>
+      <div class="scol a"><div class="score" id="scA"></div><button class="goalbtn" id="gbA"><span class="gb-plus">+</span>골 기록</button></div>
       <button class="adj adj-minus" data-for="-60000" aria-label="1분 줄이기"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
       <div class="time" id="time">10:00</div>
       <button class="adj adj-plus" data-for="60000" aria-label="1분 늘리기"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-      <div class="scol b"><div class="score" id="scB"></div><button class="goalbtn" id="gbB"><span class="gb-plus">+</span>골 기록</button><div class="glog" id="glogB"></div></div>
+      <div class="scol b"><div class="score" id="scB"></div><button class="goalbtn" id="gbB"><span class="gb-plus">+</span>골 기록</button></div>
+      <div class="glogs"><div class="glog a" id="glogA"></div><div class="glog b" id="glogB"></div></div>
     </div>
 
     <section class="settings">
@@ -801,7 +822,7 @@
     <div class="team-add">
       <div class="tfield tf-name">
         <label for="nameInput">이름 입력</label>
-        <input id="nameInput" type="text" maxlength="60" enterkeyhint="done" autocomplete="off" placeholder="띄어쓰기로 여러 명">
+        <input id="nameInput" type="text" maxlength="600" enterkeyhint="done" autocomplete="off" placeholder="띄어쓰기로 여러 명">
       </div>
       <div class="tfield tf-team">
         <label>팀 선택</label>
@@ -844,6 +865,7 @@
         <div class="sh-hint" id="shHint"></div>
       </div>
       <div class="sh-foot">
+        <button class="tool del" id="shDel" hidden>골 삭제</button>
         <span class="spacer"></span>
         <button class="tool" id="shCancel">취소</button>
         <button class="tool sh-ok" id="shOk" disabled>골 기록</button>
@@ -873,7 +895,7 @@
           <div class="rm-names" id="rmNames"></div>
           <div class="rm-bar" id="rmBar">
             <span class="lab" id="rmLab">선수 등록</span>
-            <input id="rmInput" type="text" maxlength="60" enterkeyhint="done" autocomplete="off">
+            <input id="rmInput" type="text" maxlength="600" enterkeyhint="done" autocomplete="off">
             <button class="tool go" id="rmGo">영입</button>
             <button class="tool del" id="rmDel" hidden>방출</button>
           </div>
@@ -888,7 +910,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.12.2';
+  var APP_VERSION = '0.13.0';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
@@ -933,24 +955,43 @@
     if (S.remainingMs <= S.warnSec * 1000) S.warned = true;
     S.endAt = Date.now() + S.remainingMs;
     S.status = 'running';
-    save(); lockOn(); render();
+    save(); keepOn(0); render();
   }
   function pause() {
     S.remainingMs = Math.max(0, S.endAt - Date.now());
     S.status = 'paused';
-    save(); lockOff(); render();
+    save(); keepOn(30); render();
   }
+  /* 두 번 눌러야 하는 버튼: 첫 번째를 누른 직후의 아주 빠른 두 번째(실수로 톡톡)는 세지 않는다 */
+  var GUARD_MS = 600, armedAt = 0, endedAt = 0;
+  function markArmed() { armedAt = Date.now(); }
+  function tooSoon() { return Date.now() - armedAt < GUARD_MS; }
   function endWithTransition() { if (view === 'timer') withTransition('kick', reset); else reset(); }
   function reset() {
+    var was = null;
+    if (S.status !== 'idle') {
+      was = { S: JSON.parse(JSON.stringify(S)), M: M, h: null };
+      try { was.h = localStorage.getItem(HKEY); } catch (e) {}
+      endedAt = Date.now();
+    }
     endMatch();
     S.status = 'idle'; S.remainingMs = S.durationMs; S.warned = false; S.endAt = 0;
     stopSounds(); document.body.classList.remove('flash');
-    save(); lockOff(); disarm(); render();
+    save(); keepOn(10); disarm(); render();
+    if (was) showToast('경기를 마쳤어요', null, 10000, function () { undoReset(was); });
+  }
+  /* 경기 종료 되돌리기: 끝내기 직전 그대로. 진행 중이던 시계는 그동안도 흐른 것으로 친다 */
+  function undoReset(was) {
+    S = was.S; M = was.M;
+    try { if (was.h === null) localStorage.removeItem(HKEY); else localStorage.setItem(HKEY, was.h); } catch (e) {}
+    save(); saveMatch(); disarm();
+    if (S.status === 'running') keepOn(0); else keepOn(30);
+    tick(); renderScore();
   }
   function finish(silent) {
     S.status = 'ended'; S.remainingMs = 0;
     document.body.classList.remove('flash');
-    save(); lockOff(); disarm(); render();
+    save(); keepOn(30); disarm(); render();
     if (!silent) playEnd();
   }
   function warnAlert() {
@@ -1001,10 +1042,11 @@
     var mainLabel = '킥오프';
     if (st === 'running') mainLabel = '쿨링 브레이크';
     else if (st === 'paused') mainLabel = '경기 재개';
-    else if (st === 'ended') mainLabel = '확인';
+    else if (st === 'ended') mainLabel = armTimer ? '한 번 더 누르면 경기 마치기' : '경기 마치기';
     setText(elMain, 'main', mainLabel);
     setText(elMiniTime, 'mtime', fmt(st === 'idle' ? S.durationMs : r));
-    setText(elMiniMain, 'mmain', mainLabel);
+    setText(elMiniMain, 'mmain', st === 'ended' && armTimer ? '한 번 더' : mainLabel);
+    elMain.classList.toggle('armed', st === 'ended' && !!armTimer); elMiniMain.classList.toggle('armed', st === 'ended' && !!armTimer);
 
     var upd = !!newVersion && st === 'idle';   /* 경기 중에는 잘못 누르지 않게 번호만 보인다 */
     $('version').classList.toggle('new', upd);
@@ -1028,10 +1070,13 @@
   /* ---------- 버튼 ---------- */
   elMain.addEventListener('click', function () {
     unlockAudio();
-    if (S.status === 'idle') { playWhistle(); if (view === 'timer') withTransition('kick', start); else start(); }
+    if (S.status === 'idle') {
+      if (Date.now() - endedAt < 800) return;   /* 경기 종료를 여러 번 누르다 같은 자리의 킥오프까지 눌리지 않게 */
+      playWhistle(); if (view === 'timer') withTransition('kick', start); else start();
+    }
     else if (S.status === 'paused') { playWhistle(); start(); }
     else if (S.status === 'running') pause();
-    else endWithTransition();
+    else onEndClick();   /* 0:00 뒤에도 막공 골을 넣을 수 있게 두 번 눌러야 끝난다 */
   });
 
   elMiniMain.addEventListener('click', function () { elMain.click(); });
@@ -1045,10 +1090,12 @@
   }
   /* 큰 버튼과 전술판 상단 버튼은 같은 확인 단계를 공유한다 */
   function onEndClick() {
-    if (armTimer) { endWithTransition(); return; }
+    if (armTimer) { if (!tooSoon()) endWithTransition(); return; }
+    markArmed();
     elReset.classList.add('armed'); elReset.textContent = '한 번 더 누르면 경기 종료';
     elMiniReset.classList.add('armed'); elMiniReset.textContent = '종료 확인';
     armTimer = setTimeout(disarm, 3000);
+    render();
   }
   var elMiniReset = $('miniReset');
   elReset.addEventListener('click', onEndClick);
@@ -1228,8 +1275,9 @@
   }
   /* 어떤 버튼에 어떤 소리를 낼지. null이면 소리 없음 */
   function btnKind(b) {
+    if ((b.id === 'main' || b.id === 'miniMain') && S.status === 'ended') return 'warn';
     if (b.id === 'main' || b.id === 'miniMain') return S.status === 'idle' || S.status === 'paused' ? null : 'tap';   /* 킥오프·재개는 휘슬 */
-    if (b.id === 'shOk') return 'goal';
+    if (b.id === 'shOk') return sh && sh.edit ? 'tap' : 'goal';
     if (b.matches('#shCancel, #rlCancel, #rmClose, #undo, #toastUndo')) return 'back';
     if (b.matches('#miniReset, .btn-reset, .reset, .del, .tdel, .outbox, .sb-del')) return 'warn';
     if (b.matches('.tab, .chip, .mchip, .pchip, .rm-club, .rl-item, .stoggle, .cbtn, .sw, [data-min], [data-warn], [data-size], [data-pen], [data-range]')) return 'pick';
@@ -1242,20 +1290,29 @@
     var k = btnKind(b); if (k) playBtn(k);
   }, true);
 
-  /* ---------- 화면 꺼짐 방지 ---------- */
-  var wl = null;
+  /* ---------- 화면 꺼짐 방지 ----------
+     경기 중에는 계속, 쿨링 브레이크와 0:00 뒤에는 30분, 경기를 마친 뒤에는 10분 켜 둔다 (깜빡 두고 가도 배터리가 다 닳지 않게) */
+  var wl = null, wlAsking = false, wakeUntil = 0, wakeTimer = null;   /* wakeUntil: 이 시각까지 켜 둔다, Infinity면 계속 */
   function lockOn() {
-    if (!('wakeLock' in navigator) || wl) return;
+    if (!('wakeLock' in navigator) || wl || wlAsking) return;
+    wlAsking = true;
     navigator.wakeLock.request('screen').then(function (lock) {
-      wl = lock;
+      wlAsking = false; wl = lock;
       lock.addEventListener('release', function () { if (wl === lock) wl = null; });
-    }).catch(function () {});
+      if (Date.now() >= wakeUntil) lockOff();
+    }).catch(function () { wlAsking = false; });
   }
   function lockOff() {
     if (wl) { var l = wl; wl = null; l.release().catch(function () {}); }
   }
+  function keepOn(min) {   /* 0이면 끝날 때까지 계속 */
+    clearTimeout(wakeTimer);
+    wakeUntil = min ? Date.now() + min * 60000 : Infinity;
+    if (min) wakeTimer = setTimeout(lockOff, min * 60000);
+    lockOn();
+  }
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) { tick(); if (S.status === 'running') lockOn(); }
+    if (!document.hidden) { tick(); if (Date.now() < wakeUntil) lockOn(); }
   });
 
   /* ---------- 새 버전 확인 ----------
@@ -1285,8 +1342,8 @@
   /* ---------- 시작 ---------- */
   if (S.status === 'running') {
     if (S.endAt <= Date.now()) finish(true);   /* 앱이 닫힌 사이에 끝난 경우 */
-    else lockOn();
-  }
+    else keepOn(0);
+  } else if (S.status !== 'idle') keepOn(30);
   render();
   setInterval(tick, 100);
 
@@ -1511,7 +1568,7 @@
         var h = '';
         T.teams.forEach(function (t) {
           var c = COLORS[t.color], isMine = t.id === mine, isOther = t.id === other;
-          var label = isOther ? (forTimer ? LOCK_ICO : SWAP_ICO) : (isMine && !forTimer ? CHECK_ICO : c.name);
+          var label = isOther ? (forTimer ? LOCK_ICO : SWAP_ICO) : (isMine ? CHECK_ICO + (forTimer ? c.name : '') : c.name);
           h += '<button class="chip' + (isMine ? ' sel' : isOther ? ' other' : '') + (isOther && forTimer ? ' locked' : '') + '" data-side="' + side + '" data-team="' + t.id + '"' +
             (isOther && forTimer ? ' disabled' : '') +
             ' style="background-color:' + (isOther ? mute(c.bg) : c.bg) + ';color:' + c.fg + '">' + label + '</button>';
@@ -1834,10 +1891,11 @@
       selM = selM === d.member ? null : d.member; disarmOut(); renderTeams();
     } else if (d.mdel) {
       if (armOut !== d.mdel) {
-        armOut = d.mdel; clearTimeout(armOutTimer);
+        armOut = d.mdel; markArmed(); clearTimeout(armOutTimer);
         armOutTimer = setTimeout(function () { armOut = null; renderTeams(); }, 3000);
         renderTeams(); return;
       }
+      if (tooSoon()) return;
       disarmOut();
       f = findMember(d.mdel); if (!f) return;
       f.team.members.splice(f.idx, 1); delete B.pos[d.mdel]; selM = null; teamsChanged();
@@ -1847,17 +1905,25 @@
       selM = null; teamsChanged();
     } else if (d.tdel) {
       if (armDel !== d.tdel) {
-        armDel = d.tdel; clearTimeout(armDelTimer);
+        armDel = d.tdel; markArmed(); clearTimeout(armDelTimer);
         armDelTimer = setTimeout(function () { armDel = null; renderTeams(); }, 3000);
         renderTeams(); return;
       }
+      if (tooSoon()) return;
       clearTimeout(armDelTimer); armDel = null;
       var i = T.teams.findIndex(function (x) { return x.id === d.tdel; }); if (i < 0) return;
+      var back = teamBackup(), gone = teamName(T.teams[i]);
       T.teams[i].members.forEach(function (m) { delete B.pos[m.id]; });
       T.teams.splice(i, 1); teamsChanged();
+      showToast(gone + '을 해체했어요', null, 10000, back);
     }
   });
 
+  /* 지금 팀 구성을 기억해 두고, 부르면 그대로 되돌리는 함수를 준다 */
+  function teamBackup() {
+    var t = JSON.parse(JSON.stringify(T)), pos = JSON.parse(JSON.stringify(B.pos));
+    return function () { T = t; B.pos = pos; selM = null; teamsChanged(); };
+  }
   function disarmOut() { clearTimeout(armOutTimer); armOut = null; }
   /* 팔레트 밖을 누르면 닫는다 */
   document.addEventListener('pointerdown', function (e) {
@@ -1874,13 +1940,17 @@
     var t = null;
     function off() { clearTimeout(t); t = null; el.classList.remove('armed'); el.textContent = label; }
     el.addEventListener('click', function () {
-      if (!t) { el.classList.add('armed'); el.textContent = armedLabel; t = setTimeout(off, 3000); return; }
+      if (!t) { el.classList.add('armed'); el.textContent = armedLabel; markArmed(); t = setTimeout(off, 3000); return; }
+      if (tooSoon()) return;
       off(); fn();
     });
+    return off;
   }
   /* 초기화: 처음 상태(빨강·파랑 2팀, 5:5)로. 선수단 명단은 그대로 */
   twoTap($('tReset'), '초기화', '한 번 더 누르면 초기화', function () {
+    var back = teamBackup();
     T = defTeams(); B.pos = {}; selM = null; teamsChanged();
+    showToast('팀 구성을 초기화했어요', null, 10000, back);
   });
 
   renderTeams();
@@ -1928,7 +1998,7 @@
   }
   function loadClub(id) {
     var c = clubById(id); if (!c || !c.members.length) return;
-    var before = { T: JSON.parse(JSON.stringify(T)), pos: JSON.parse(JSON.stringify(B.pos)) };
+    var back = teamBackup();
     var list = shuffle(c.members.map(function (m) { return { id: m.id, name: m.name }; }));
     var n = T.teams.length, base = Math.floor(list.length / n), extra = list.length % n, k = 0;
     T.teams.forEach(function (t, i) {
@@ -1937,9 +2007,7 @@
     });
     B.pos = {}; selM = null; disarmOut();
     closeLoad(); teamsChanged();
-    showToast(c.name + ' 선수단을 랜덤으로 배치했어요', null, 10000, function () {
-      T = before.T; B.pos = before.pos; selM = null; teamsChanged();
-    });
+    showToast(c.name + ' 선수단을 랜덤으로 배치했어요', null, 10000, back);
   }
   $('tLoad').addEventListener('click', openLoad);
   $('rlCancel').addEventListener('click', closeLoad);
@@ -2030,6 +2098,7 @@
     if (editing) editing.name = nm;
     else {
       if (CL.length >= MAX_CLUBS) return;
+      hideToast();   /* 해체 되돌리기와 겹쳐 선수단이 최대 수를 넘지 않게 */
       var c = { id: uid(), name: nm, members: [] }; CL.push(c); rmClub = c.id;
       try { localStorage.setItem('fm.rosterClub', rmClub); } catch (x) {}
     }
@@ -2070,14 +2139,20 @@
   elClubDel.addEventListener('click', function () {
     if (rmMode !== 'rename' || CL.length < 2) return;
     if (!clubArm) {
-      clubArm = true; elClubDel.classList.add('armed'); elClubDel.textContent = '한 번 더 누르면 해체';
+      clubArm = true; markArmed(); elClubDel.classList.add('armed'); elClubDel.textContent = '한 번 더 누르면 해체';
       clubArmTimer = setTimeout(clubDisarm, 3000); return;
     }
+    if (tooSoon()) return;
     var i = CL.indexOf(curClub()); if (i < 0) return;
-    CL.splice(i, 1); saveRosters();
+    var gone = CL.splice(i, 1)[0]; saveRosters();
     rmClub = CL[Math.max(0, i - 1)].id; try { localStorage.setItem('fm.rosterClub', rmClub); } catch (x) {}
     if (document.activeElement === elClubInput) elClubInput.blur();
     setMode(null);
+    showToast(gone.name + ' 선수단을 해체했어요', null, 10000, function () {
+      CL.splice(Math.min(i, CL.length), 0, gone); saveRosters();
+      rmClub = gone.id; try { localStorage.setItem('fm.rosterClub', rmClub); } catch (x) {}
+      setMode(null);
+    });
   });
   elClubInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clubSubmit(); } });
   /* 이름을 누르면 선택, 같은 이름이나 빈 곳을 누르면 해제, 다른 이름을 누르면 그 선수로 */
@@ -2092,9 +2167,10 @@
   elRmDel.addEventListener('click', function () {
     if (!rmSel) return;
     if (!rmArm) {
-      rmArm = true; elRmDel.classList.add('armed'); elRmDel.textContent = '한 번 더 누르면 방출';
+      rmArm = true; markArmed(); elRmDel.classList.add('armed'); elRmDel.textContent = '한 번 더 누르면 방출';
       rmArmTimer = setTimeout(rmDisarm, 3000); return;
     }
+    if (tooSoon()) return;
     rmDisarm();
     var i = rmFind(rmSel); if (i >= 0) { curClub().members.splice(i, 1); saveRosters(); }
     rmSelect(null);
@@ -2134,9 +2210,10 @@
   function saveMatch() { try { if (M) localStorage.setItem(MKEY, JSON.stringify(M)); else localStorage.removeItem(MKEY); } catch (e) {} }
   function snapTeam(id) { var t = teamById(id); return { id: id, color: t ? t.color : 'red' }; }
   function newMatch() {
+    closeSheet(); hideToast();   /* 새 경기가 시작되면 지난 경기 되돌리기는 끝 */
     if (!S.scoreOn) { M = null; saveMatch(); renderScore(); return; }
     M = { a: snapTeam(T.left), b: snapTeam(T.right), goals: [], at: Date.now(), dur: S.durationMs };
-    saveMatch(); closeSheet(); hideToast(); renderScore();
+    saveMatch(); renderScore();
   }
   /* 경기 종료(리셋) 때: 골이 있거나 1분 넘게 했으면 기록으로 남기고 비운다 (나중에 통계용) */
   function endMatch() {
@@ -2145,7 +2222,7 @@
     if (M.goals.length || played >= 60000) {
       try {
         var h = JSON.parse(localStorage.getItem(HKEY)); if (!Array.isArray(h)) h = [];
-        h.push({ at: M.at, played: played, a: M.a, b: M.b, goals: M.goals });
+        h.push({ at: M.at, played: played, a: withMembers('a'), b: withMembers('b'), goals: M.goals });
         while (h.length > 200) h.shift();
         localStorage.setItem(HKEY, JSON.stringify(h));
       } catch (e) {}
@@ -2157,9 +2234,14 @@
     var s = M[side], t = teamById(s.id);
     return { id: s.id, color: t ? t.color : s.color, members: t ? t.members : [] };
   }
+  /* 기록에는 그때 팀에 있던 선수도 남긴다 (나중에 골을 고칠 때 이름을 고르려고) */
+  function withMembers(side) {
+    return { id: M[side].id, color: M[side].color, members: mTeam(side).members.map(function (m) { return { id: m.id, name: m.name }; }) };
+  }
   function goalsOf(side) { return M ? M.goals.filter(function (g) { return g.team === M[side].id; }) : []; }
   function elapsedMs() { return Math.max(0, S.durationMs - Math.max(0, remaining())); }
 
+  var PEN_ICO = '<svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
   var lastCount = { a: -1, b: -1 };
   function renderScore() {
     if (view === 'score') renderScoreboard();
@@ -2172,7 +2254,7 @@
       var t = mTeam(side), c = COLORS[t.color], gs = goalsOf(side);
       var el = $(side === 'a' ? 'scA' : 'scB');
       el.style.borderColor = t.color === 'black' ? '#FFFFFF' : c.bg;   /* 바탕이 검정이라 팀 색은 테두리로 */
-      el.innerHTML = '<span class="sname">' + teamName(t) + '</span><span class="snum">' + gs.length + '</span>';
+      el.innerHTML = '<span class="sname">' + teamName(t) + '</span><span class="snum' + (gs.length === 1 ? ' one' : gs.length > 9 ? ' two' : '') + '">' + gs.length + '</span>';
       var gb = $(side === 'a' ? 'gbA' : 'gbB');
       gb.style.backgroundColor = c.bg; gb.style.color = c.fg;
       if (lastCount[side] >= 0 && gs.length > lastCount[side]) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
@@ -2180,8 +2262,8 @@
       /* 최근 5골까지 (더 오래된 골은 점수판 숫자로 본다) */
       var h = '', show = gs.slice(-5);
       show.forEach(function (g) {
-        h += '<div>⚽ ' + (g.og ? '자책골' : esc(g.s ? g.s.name : '득점')) + (g.as ? ' <span class="gas">(어시 ' + esc(g.as.name) + ')</span>' : '') +
-          '<span class="gmin">' + clockMark(g.t) + '</span></div>';
+        h += '<button class="gl" data-gi="' + M.goals.indexOf(g) + '" data-side="' + side + '"><span class="gt">⚽ ' + (g.og ? '자책골' : esc(g.s ? g.s.name : '득점')) + (g.as ? ' <span class="gas">(어시 ' + esc(g.as.name) + ')</span>' : '') +
+          '</span><span class="gmin">' + clockMark(g.t) + '</span>' + PEN_ICO + '</button>';
       });
       $(side === 'a' ? 'glogA' : 'glogB').innerHTML = h;
     });
@@ -2247,7 +2329,7 @@
       if (k !== lastDay) { h += '<div class="sb-day">' + dayLabel(m.at) + '</div>'; lastDay = k; }
       var key = x.live ? 'live' : String(x.idx);
       h += '<div class="sb-match' + (x.live ? ' live' : '') + '">' +
-        '<div class="sb-mhead"><span class="sb-mno">' + no[x.live ? 'live' : x.idx] + '경기<small>' + hhmm(m.at) + ' 킥오프' +
+        '<div class="sb-mhead' + (sbArmed === key ? ' arm' : '') + '"><span class="sb-mno">' + no[x.live ? 'live' : x.idx] + '경기<small>' + hhmm(m.at) + ' 킥오프' +
           (m.played ? ' · ' + Math.max(1, Math.round(m.played / 60000)) + '분' : '') + '</small></span>' +
           (x.live ? '<span class="sb-live">진행 중</span>' : '') +
           '<div class="sb-vs">' +
@@ -2262,10 +2344,10 @@
         h += '<div class="sb-goals">';
         gs.forEach(function (g) {
           var c = COLORS[sbColor(g.team === m.a.id ? m.a.color : m.b.color)];
-          h += '<div class="sb-goal"><span class="min">' + clockMark(g.t || 0) + '</span><span class="dot" style="background-color:' + c.bg + '"></span>' +
+          h += '<button class="sb-goal" data-key="' + key + '" data-gi="' + m.goals.indexOf(g) + '"><span class="min">' + clockMark(g.t || 0) + '</span><span class="dot" style="background-color:' + c.bg + '"></span>' +
             (g.og ? '<span class="who og">자책골</span><span class="as">(' + c.name + ' 팀 득점)</span>'
                   : '<span class="who">' + esc(g.s && g.s.name ? g.s.name : c.name + ' 팀 득점') + '</span>' + (g.as && g.as.name ? '<span class="as">어시 ' + esc(g.as.name) + '</span>' : '')) +
-            '</div>';
+            PEN_ICO + '</button>';
         });
         h += '</div>';
       } else h += '<div class="sb-none">골 없음</div>';
@@ -2301,13 +2383,16 @@
   });
   /* 삭제: 한 번 누르면 빨갛게, 3초 안에 한 번 더 누르면 지우고 10초 동안 되돌리기 */
   $('sbList').addEventListener('click', function (e) {
+    var gb = e.target.closest('[data-gi]');
+    if (gb) { editFromBoard(gb.dataset.key, Number(gb.dataset.gi)); return; }
     var b = e.target.closest('[data-del]'); if (!b) return;
     var key = b.dataset.del;
     if (sbArmed !== key) {
-      sbDisarm(); sbArmed = key; renderScoreboard();
+      sbDisarm(); sbArmed = key; markArmed(); renderScoreboard();
       sbArmTimer = setTimeout(function () { sbArmed = null; if (view === 'score') renderScoreboard(); }, 3000);
       return;
     }
+    if (tooSoon()) return;
     sbDisarm();
     var idx = +key, h;
     try { h = JSON.parse(localStorage.getItem(HKEY)); } catch (x) {}
@@ -2326,11 +2411,36 @@
 
   /* ---------- 골 기록 창 ---------- */
   var elSheet = $('goalSheet'), sh = null;
-  function openSheet(side) {
-    if (!M) return;
-    sh = { side: side, scorer: undefined, assist: null, t: elapsedMs() };   /* 누른 순간의 경기 시간 */
+  /* sh.edit: 고치는 골(없으면 새 골), sh.hist: 끝난 경기의 골이면 { at, idx, gi, m } */
+  function openSheet(side, edit, hist) {
+    if (!hist && !M) return;
+    sh = { side: side, scorer: undefined, assist: null, t: edit ? edit.t || 0 : elapsedMs(), edit: edit || null, hist: hist || null };   /* 새 골은 누른 순간의 경기 시간 */
+    if (edit) { sh.scorer = edit.og ? 'og' : edit.s ? edit.s.id : null; sh.assist = edit.as ? edit.as.id : null; }
+    sh.people = sheetPeople();
     elShTime.textContent = clockMark(sh.t);
-    renderSheet(); elSheet.hidden = false;
+    $('shDel').hidden = !edit; $('shOk').textContent = edit ? '수정 완료' : '골 기록';
+    shDelOff(); renderSheet(); elSheet.hidden = false;
+  }
+  function sheetTeam() {
+    if (!sh.hist) return mTeam(sh.side);
+    var s = sh.hist.m[sh.side];
+    return { id: s.id, color: sbColor(s.color), members: [] };
+  }
+  /* 고를 수 있는 선수: 그 팀 선수 + (고치는 골이면) 이미 적혀 있는 선수. 예전 기록은 그 경기에서 골·어시를 한 선수와 지금 팀 선수 */
+  function sheetPeople() {
+    var list = [], seen = {};
+    function add(p) { if (p && p.id && p.name && !seen[p.id]) { seen[p.id] = true; list.push({ id: p.id, name: p.name }); } }
+    if (!sh.hist) mTeam(sh.side).members.forEach(add);
+    else {
+      var s = sh.hist.m[sh.side];
+      if (Array.isArray(s.members) && s.members.length) s.members.forEach(add);
+      else {
+        sh.hist.m.goals.forEach(function (g) { if (g.team === s.id) { add(g.s); add(g.as); } });
+        var now = teamById(s.id); if (now) now.members.forEach(add);
+      }
+    }
+    if (sh.edit) { add(sh.edit.s); add(sh.edit.as); }
+    return list;
   }
   function closeSheet() { elSheet.hidden = true; sh = null; }
   /* '없음'·'자책골'·'이름 없이'는 선수 버튼과 같은 모양, 글자만 버튼 바탕의 보색 (읽히도록 진하게).
@@ -2343,15 +2453,15 @@
       ' style="background-color:' + (on ? c.pbg : c.tint) + ';color:' + fg + '">' + label + '</button>';
   }
   function renderSheet() {
-    if (!sh || !M) return;
-    var t = mTeam(sh.side), c = COLORS[t.color], ms = t.members;
+    if (!sh) return;
+    var t = sheetTeam(), c = COLORS[t.color], ms = sh.people;
     shAcc = ACC[t.color] || c.bg;
     var hd = $('sheet').querySelector('.sh-head'); hd.style.backgroundColor = t.color === 'black' ? '#4A4A4A' : c.bg; hd.style.color = c.fg;   /* 검정 팀은 창 바탕과 구분되게 회색 */
     hd.classList.toggle('light', t.color === 'yellow' || t.color === 'white');
-    $('shTitle').textContent = teamName(t) + ' 골!';
+    $('shTitle').textContent = teamName(t) + (sh.edit ? ' 골 수정' : ' 골!');
     var h = '';
     ms.forEach(function (m) { h += chip(c, sh.scorer === m.id, 'data-scorer="' + m.id + '"', esc(m.name)); });
-    if (!ms.length) h += chip(c, sh.scorer === null, 'data-scorer=""', '이름 없이', true);
+    h += chip(c, sh.scorer === null, 'data-scorer=""', ms.length ? '모름' : '이름 없이', true);
     h += chip(c, sh.scorer === 'og', 'data-scorer="og"', '자책골', true);
     $('shScorer').innerHTML = h;
     h = chip(c, sh.assist === null, 'data-assist=""', '없음', true);
@@ -2361,13 +2471,42 @@
     $('shHint').textContent = ms.length ? '' : '팀 구성에서 이름을 넣으면 득점자를 고를 수 있어요.';
     $('shOk').disabled = sh.scorer === undefined;
   }
-  function memberOf(side, id) {
-    var ms = mTeam(side).members;
-    for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return { id: id, name: ms[i].name };
+  function personOf(id) {
+    for (var i = 0; i < sh.people.length; i++) if (sh.people[i].id === id) return { id: id, name: sh.people[i].name };
     return null;
   }
   $('gbA').addEventListener('click', function () { openSheet('a'); });
   $('gbB').addEventListener('click', function () { openSheet('b'); });
+  /* 시계 아래 득점 기록을 누르면 그 골을 고친다 */
+  [$('glogA'), $('glogB')].forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-gi]'), g = b && M ? M.goals[Number(b.dataset.gi)] : null;
+      if (g) openSheet(b.dataset.side, g);
+    });
+  });
+  /* 스코어보드의 골 줄: 지금 경기와 끝난 경기 모두 */
+  function editFromBoard(key, gi) {
+    var live = key === 'live', m = live ? M : null, h;
+    if (!live) {
+      try { h = JSON.parse(localStorage.getItem(HKEY)); } catch (x) {}
+      m = Array.isArray(h) ? h[Number(key)] : null;
+    }
+    var g = m && m.goals ? m.goals[gi] : null; if (!g) return;
+    sbDisarm();
+    openSheet(g.team === m.a.id ? 'a' : 'b', g, live ? null : { at: m.at, idx: Number(key), gi: gi, m: m });
+  }
+  /* 끝난 경기 기록 하나를 꺼내 고치고 다시 저장한다 */
+  function changeHistory(hist, fn) {
+    try {
+      var h = JSON.parse(localStorage.getItem(HKEY)); if (!Array.isArray(h)) return;
+      var m = h[hist.idx];
+      if (!m || m.at !== hist.at) m = h.filter(function (x) { return x && x.at === hist.at; })[0];
+      if (!m) return;
+      fn(m.goals); localStorage.setItem(HKEY, JSON.stringify(h));
+    } catch (e) {}
+    if (view === 'score') renderScoreboard();
+  }
+  var shDelOff = twoTap($('shDel'), '골 삭제', '한 번 더 누르면 삭제', deleteGoal);
   elSheet.addEventListener('click', function (e) {
     if (e.target === elSheet) { closeSheet(); return; }
     var b = e.target.closest('button'); if (!b || !sh) return;
@@ -2379,16 +2518,38 @@
     } else if ('assist' in d) {
       sh.assist = d.assist || null; renderSheet();
     } else if (b.id === 'shCancel') closeSheet();
-    else if (b.id === 'shOk') addGoal();
+    else if (b.id === 'shOk') { if (sh.edit) saveGoalEdit(); else addGoal(); }
   });
   function addGoal() {
     if (!sh || !M || sh.scorer === undefined) return;
     var og = sh.scorer === 'og';
-    var s = sh.scorer && !og ? memberOf(sh.side, sh.scorer) : null, a = sh.assist && !og ? memberOf(sh.side, sh.assist) : null;
+    var s = sh.scorer && !og ? personOf(sh.scorer) : null, a = sh.assist && !og ? personOf(sh.assist) : null;
     var g = { id: uid(), team: M[sh.side].id, s: s, as: a, og: og, t: sh.t };
     var tn = teamName(mTeam(sh.side));
     M.goals.push(g); saveMatch(); closeSheet(); renderScore();
     showToast(og ? '⚽ 자책골! ' + tn + ' 득점' : '⚽ ' + (s ? s.name : tn) + ' 골!' + (a ? '  (어시 ' + a.name + ')' : ''), g.id);
+  }
+  function saveGoalEdit() {
+    var og = sh.scorer === 'og', hist = sh.hist;
+    var v = { s: sh.scorer && !og ? personOf(sh.scorer) : null, as: sh.assist && !og ? personOf(sh.assist) : null, og: og };
+    function put(g) { g.s = v.s; g.as = v.as; g.og = v.og; }
+    if (hist) changeHistory(hist, function (goals) { if (goals[hist.gi]) put(goals[hist.gi]); });
+    else { put(sh.edit); saveMatch(); renderScore(); }
+    closeSheet(); showToast('골 기록을 고쳤어요', null);
+  }
+  function deleteGoal() {
+    if (!sh || !sh.edit) return;
+    var g = sh.edit, hist = sh.hist, m = M, at;
+    if (hist) changeHistory(hist, function (goals) { goals.splice(hist.gi, 1); });
+    else {
+      at = M.goals.indexOf(g); if (at < 0) return;
+      M.goals.splice(at, 1); saveMatch(); renderScore();
+    }
+    closeSheet();
+    showToast('골을 지웠어요', null, 10000, function () {
+      if (hist) changeHistory(hist, function (goals) { goals.splice(hist.gi, 0, g); });
+      else if (M === m) { M.goals.splice(at, 0, g); saveMatch(); renderScore(); }
+    });
   }
   function removeGoal(id) {
     if (!M) return;
