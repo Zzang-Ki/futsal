@@ -201,7 +201,7 @@
   .tool:disabled { transform: none; }
 
   /* ---------- 글자 굵기: 중요한 것만 굵게 ---------- */
-  body .tab, body .opt, body .tool, body .sndtoggle, body .version { font-weight: 400; }
+  body .tab, body .opt, body .tool, body .version { font-weight: 400; }
   body .tab.sel, body .opt.sel, body .tool.sel, body .version.new { font-weight: 700; }
 
   /* ---------- 타이머 좌우 −/+ ---------- */
@@ -239,31 +239,8 @@
   /* ---------- 화면 전환 ---------- */
   .view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   body:not([data-view="timer"]) #viewTimer, body:not([data-view="board"]) #viewBoard, body:not([data-view="team"]) #viewTeam, body:not([data-view="score"]) #viewScore { display: none; }
-  /* 사운드 미리 듣기: 버튼 하나 → 누르면 아래로 세 소리 목록 (항목을 눌러도 닫히지 않고, 바깥이나 버튼을 다시 누르면 닫힘) */
-  .topbar { position: relative; z-index: 20; }   /* 목록이 타이머 화면 위로 보이게 */
-  .sndgroup { position: relative; }
-  .sndtoggle { display: flex; align-items: center; gap: 0.5em; padding: 0 calc(var(--vw) * 1.2); background-color: var(--panel); color: var(--dim); }
-  .sndtoggle svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .sndtoggle .spk { width: 1.4em; height: 1.4em; }
-  .sndtoggle .spk path:first-child { fill: currentColor; }
-  .sndtoggle .caret { width: 1em; height: 1em; transition: transform 0.15s; }
-  .sndtoggle[aria-expanded="true"] { background-color: var(--text); color: var(--bg); border-color: var(--text); }
-  .sndtoggle[aria-expanded="true"] .caret { transform: rotate(180deg); }
-  .sndmenu {
-    display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; width: max-content;   /* 글자 길이에 맞춰 오른쪽 빈 공간 없이 */
-    flex-direction: column; gap: 6px; padding: 10px;
-    background: #121714; border: 2px solid var(--line); border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.65);
-  }
-  .sndtoggle[aria-expanded="true"] + .sndmenu { display: flex; }
-  .sndmenu-title { font-size: max(15px, calc(var(--vh) * 2.3)); font-weight: 400; color: #E6EDE8; text-align: center; padding: 4px 8px 6px; }   /* 위 '미리 듣기' 버튼과 같은 크기 */
-  .snditem {
-    display: flex; align-items: center; gap: 0.6em; min-height: 56px; height: calc(var(--vh) * 7); padding: 0 0.9em 0 0.7em;   /* 좌우 여백 거의 같게 */
-    font-size: max(16px, calc(var(--vh) * 2.5)); text-align: left; color: #E6EDE8;
-    background: var(--panel); border: 2px solid var(--line); border-radius: 12px;
-  }
-  .snditem:active { background: var(--line); }
-  .snditem svg { width: 0.9em; height: 1em; flex: none; fill: #7CF0A6; }
-  body:not([data-view="timer"]) .sndgroup, body[data-view="timer"] .mini { display: none; }
+  .topbar { position: relative; z-index: 20; }
+  body[data-view="timer"] .mini { display: none; }
   /* 메뉴 탭: 하나의 묶음 안에, 선택된 탭은 엠블럼 금색 */
   .tabs {
     display: flex; gap: 6px; padding: 5px;
@@ -733,15 +710,6 @@
       <button class="topbtn mini-btn mini-reset" id="miniReset">경기 종료</button>
       <button class="topbtn mini-btn" id="miniMain">킥오프</button>
     </div>
-    <div class="sndgroup" id="sndgroup">
-      <button class="topbtn sndtoggle" id="sndToggle" aria-expanded="false"><svg class="spk" viewBox="0 0 24 24"><path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/><path d="M14.5 9a4 4 0 0 1 0 6M17 6.5a7.5 7.5 0 0 1 0 11"/></svg>미리 듣기<svg class="caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="sndmenu" id="sndMenu">
-        <div class="sndmenu-title">사운드 미리 듣기</div>
-        <button class="snditem" id="soundW3"><svg viewBox="6 3.5 15 17"><path d="M7 4.5l13 7.5-13 7.5z"/></svg>3분 전 알림</button>
-        <button class="snditem" id="soundW1"><svg viewBox="6 3.5 15 17"><path d="M7 4.5l13 7.5-13 7.5z"/></svg>1분 전 알림</button>
-        <button class="snditem" id="soundEnd"><svg viewBox="6 3.5 15 17"><path d="M7 4.5l13 7.5-13 7.5z"/></svg>종료 알림</button>
-      </div>
-    </div>
     <button class="version" id="version"><svg class="tico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 4.5M20 4.5V11h-6.5"/></svg><span id="versionText"></span></button>
   </header>
 
@@ -924,7 +892,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.12.0';
+  var APP_VERSION = '0.12.1';
   var KEY = 'fm.timer.v1';
   var MIN_MS = 60 * 1000;
   var MAX_MS = 99 * 60 * 1000;
@@ -1119,17 +1087,6 @@
     S.warnSec = Number(b.dataset.warn);
     save(); render();
   });
-  $('sndToggle').addEventListener('click', function (e) {
-    e.stopPropagation();
-    this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
-  });
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('#sndgroup')) $('sndToggle').setAttribute('aria-expanded', 'false');
-  });
-  $('soundW3').addEventListener('click', function () { unlockAudio(); stopSounds(); playVoice('w3'); });
-  $('soundW1').addEventListener('click', function () { unlockAudio(); stopSounds(); playVoice('w1'); });
-  $('soundEnd').addEventListener('click', function () { unlockAudio(); stopSounds(); playEnd(); });
-
   /* PC 확인용: 스페이스바로 시작/일시정지 */
   document.addEventListener('keydown', function (e) {
     if (e.target && e.target.tagName === 'INPUT') return;   /* 이름 입력 중에는 무시 */
@@ -1286,7 +1243,6 @@
   /* 어떤 버튼에 어떤 소리를 낼지. null이면 소리 없음 */
   function btnKind(b) {
     if (b.id === 'main' || b.id === 'miniMain') return S.status === 'idle' || S.status === 'paused' ? null : 'tap';   /* 킥오프·재개는 휘슬 */
-    if (b.classList.contains('snditem')) return null;      /* 미리 듣기는 그 소리만 */
     if (b.id === 'shOk') return 'goal';
     if (b.matches('#shCancel, #rlCancel, #rmClose, #undo, #toastUndo')) return 'back';
     if (b.matches('#miniReset, .btn-reset, .reset, .del, .tdel, .outbox, .sb-del')) return 'warn';
